@@ -202,6 +202,32 @@ a { color: var(--accent); }
   from { opacity: 0; transform: translateY(34px); }
   to { opacity: 1; transform: none; }
 }
+.slide-art {
+  position: relative; margin: 0 auto 26px; overflow: hidden;
+  background: rgba(255, 255, 255, .12);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .45);
+}
+.slide-art.round {
+  width: clamp(150px, 32vw, 230px); height: clamp(150px, 32vw, 230px);
+  border-radius: 50%; border: 4px solid rgba(255, 255, 255, .35);
+}
+.slide-art.square {
+  width: clamp(160px, 36vw, 260px); height: clamp(160px, 36vw, 260px);
+  border-radius: 18px;
+}
+.slide-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.slide-art-ph {
+  position: absolute; inset: 0; display: flex; align-items: center;
+  justify-content: center; font-size: 3rem; font-weight: 700;
+  color: rgba(255, 255, 255, .8);
+}
+.slide-avatars { display: flex; justify-content: center; margin: 0 auto 26px; }
+.slide-avatars .slide-art {
+  width: clamp(74px, 16vw, 110px); height: clamp(74px, 16vw, 110px);
+  border-radius: 50%; border: 3px solid rgba(255, 255, 255, .35);
+  margin: 0 -8px; box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
+}
+.slide-avatars .slide-art-ph { font-size: 1.6rem; }
 .g1 { background: linear-gradient(160deg, #d51007, #7a1030 60%, #120608); }
 .g2 { background: linear-gradient(160deg, #ff7a18, #d51007 55%, #1a0605); }
 .g3 { background: linear-gradient(160deg, #ff2d78, #7a5cff 65%, #0d0616); }
@@ -469,12 +495,43 @@ def _stat_card(title, value, sub="", delay=0):
     )
 
 
-def _story_overlay(stats, user, year, tz_name):
+def _slide_art(url, shape, name):
+    initial = _esc((name or "?")[0].upper())
+    image = (
+        f'<img src="{_esc(url)}" alt="" onerror="this.remove()">' if url else ""
+    )
+    return (
+        f'<div class="slide-art {shape} anim" style="--d:0ms">'
+        f'<span class="slide-art-ph">{initial}</span>{image}</div>'
+    )
+
+
+def _slide_avatars(names, artist_images):
+    parts = ['<div class="slide-avatars anim" style="--d:0ms">']
+    for i, name in enumerate(names):
+        url = (artist_images or {}).get(name)
+        initial = _esc((name or "?")[0].upper())
+        image = (
+            f'<img src="{_esc(url)}" alt="" onerror="this.remove()">'
+            if url
+            else ""
+        )
+        parts.append(
+            f'<div class="slide-art round" style="--d:{i * 100}ms">'
+            f'<span class="slide-art-ph">{initial}</span>{image}</div>'
+        )
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def _story_overlay(stats, user, year, tz_name, artist_images=None):
     total = stats["total"]
     slides = []
 
-    def add(kicker, title, big, sub):
-        slides.append({"kicker": kicker, "title": title, "big": big, "sub": sub})
+    def add(kicker, title, big, sub, art=""):
+        slides.append(
+            {"kicker": kicker, "title": title, "big": big, "sub": sub, "art": art}
+        )
 
     add(
         f"{_esc(user)} · {year}",
@@ -490,6 +547,7 @@ def _story_overlay(stats, user, year, tz_name):
         _esc(top["name"]),
         f'{top["count"]:,}',
         f"plays · {share}% of your {year}",
+        art=_slide_art((artist_images or {}).get(top["name"]), "round", top["name"]),
     )
     track = stats["top_tracks"][0]
     add(
@@ -497,6 +555,7 @@ def _story_overlay(stats, user, year, tz_name):
         _esc(track["name"]),
         "",
         f'by {_esc(track["artist"])} · {track["count"]:,} plays',
+        art=_slide_art(album_art_url(track.get("release_mbid")), "square", track["name"]),
     )
     if stats["top_albums"]:
         album = stats["top_albums"][0]
@@ -505,6 +564,7 @@ def _story_overlay(stats, user, year, tz_name):
             _esc(album["name"]),
             "",
             f'by {_esc(album["artist"])} · {album["count"]:,} plays',
+            art=_slide_art(album_art_url(album.get("release_mbid")), "square", album["name"]),
         )
     repeat = stats["on_repeat"]
     if repeat:
@@ -514,6 +574,9 @@ def _story_overlay(stats, user, year, tz_name):
             "",
             f'by {_esc(repeat["artist"])} · {repeat["count"]} plays in one day · '
             f'{_esc(repeat["date"])}',
+            art=_slide_art(
+                album_art_url(repeat.get("release_mbid")), "square", repeat["name"]
+            ),
         )
     if stats["busiest_month"]:
         month = stats["busiest_month"]
@@ -548,6 +611,7 @@ def _story_overlay(stats, user, year, tz_name):
             _esc(", ".join(stats["all_year_artists"])),
             "",
             "played in all 12 months",
+            art=_slide_avatars(stats["all_year_artists"], artist_images),
         )
     add("That's a wrap", f"See you in {year + 1}", "", "tap next to close")
 
@@ -562,18 +626,20 @@ def _story_overlay(stats, user, year, tz_name):
     ]
     for i, slide in enumerate(slides):
         active = " active" if i == 0 else ""
+        offset = 120 if slide["art"] else 0
         big = (
-            f'<p class="big-stat anim" style="--d:240ms">{slide["big"]}</p>'
+            f'<p class="big-stat anim" style="--d:{offset + 240}ms">{slide["big"]}</p>'
             if slide["big"]
             else ""
         )
         parts.append(
             f'<section class="slide g{i % 6 + 1}{active}">'
             '<div class="content">'
-            f'<p class="kicker anim" style="--d:0ms">{slide["kicker"]}</p>'
-            f'<h2 class="anim" style="--d:120ms">{slide["title"]}</h2>'
+            f'{slide["art"]}'
+            f'<p class="kicker anim" style="--d:{offset}ms">{slide["kicker"]}</p>'
+            f'<h2 class="anim" style="--d:{offset + 120}ms">{slide["title"]}</h2>'
             f"{big}"
-            f'<p class="sub anim" style="--d:360ms">{slide["sub"]}</p>'
+            f'<p class="sub anim" style="--d:{offset + 360}ms">{slide["sub"]}</p>'
             "</div></section>"
         )
     parts.append(
@@ -719,7 +785,7 @@ def build_html(stats, user, year, tz_name, artist_images=None):
     )
     parts.append("</div>")
     if total:
-        parts.append(_story_overlay(stats, user, year, tz_name))
+        parts.append(_story_overlay(stats, user, year, tz_name, artist_images))
     parts.append(BODY_SCRIPT)
     parts.append(STORY_SCRIPT)
     parts.append("</body></html>")

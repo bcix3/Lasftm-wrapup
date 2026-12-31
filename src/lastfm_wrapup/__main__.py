@@ -46,6 +46,9 @@ def main(argv=None):
     artist_images = {}
     if stats["total"] and not args.no_images:
         names = [a["name"] for a in stats["top_artists"]]
+        for name in stats["all_year_artists"] or []:
+            if name not in names:
+                names.append(name)
         artist_images = fetch_artist_images(
             names, cache_path="data/artwork-cache.json"
         )

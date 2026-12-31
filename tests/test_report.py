@@ -79,3 +79,24 @@ def test_report_includes_artwork_and_dashboard():
     assert 'class="dash"' in html
     assert 'class="kpis"' in html
     assert "onerror=" in html
+
+
+def test_story_slides_include_artwork():
+    scrobbles = [
+        Scrobble(ts(2026, m, 1, 10), "A", "T", "Al", release_mbid="rel-9")
+        for m in range(1, 13)
+    ] + [
+        Scrobble(ts(2026, 1, 1, 11), "A", "T", "Al", release_mbid="rel-9"),
+        Scrobble(ts(2026, 1, 1, 12), "A", "T", "Al", release_mbid="rel-9"),
+    ]
+    html = build_html(
+        make_stats(scrobbles), user="bcix3", year=2026, tz_name="UTC",
+        artist_images={"A": "https://img/a.jpg"},
+    )
+    story = html[html.index('id="story"'):]
+
+    assert "https://img/a.jpg" in story
+    assert "https://coverartarchive.org/release/rel-9/front-250" in story
+    assert "slide-art round" in story
+    assert "slide-art square" in story
+    assert "slide-avatars" in story

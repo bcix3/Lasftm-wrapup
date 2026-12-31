@@ -97,6 +97,7 @@ def compute_stats(scrobbles, tz_name="UTC", year=2026, top_n=10):
                 "artist": artist,
                 "date": _date_label(datetime(day.year, day.month, day.day)),
                 "count": count,
+                "release_mbid": representative(track_releases[(artist, track)]),
             }
 
     months_by_artist = defaultdict(set)

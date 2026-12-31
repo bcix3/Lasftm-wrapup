@@ -56,6 +56,7 @@ def test_busiest_day_streak_and_repeat():
         "artist": "Mudhoney",
         "date": "1 Jan 2026",
         "count": 2,
+        "release_mbid": "",
     }
     assert stats["one_hit_wonders"] == 3
     assert stats["days_listened"] == 4
@@ -88,3 +89,14 @@ def test_top_lists_include_representative_release_mbid():
 
     assert stats["top_tracks"][0]["release_mbid"] == "m1"
     assert stats["top_albums"][0]["release_mbid"] == "m1"
+
+
+def test_on_repeat_includes_release_mbid():
+    scrobbles = [
+        Scrobble(ts(2026, 3, 3, 10), "A", "T", "Al", release_mbid="m9"),
+        Scrobble(ts(2026, 3, 3, 11), "A", "T", "Al", release_mbid="m9"),
+        Scrobble(ts(2026, 3, 4, 11), "A", "T", "Al", release_mbid="m9"),
+    ]
+    stats = compute_stats(scrobbles, tz_name="UTC", year=2026)
+
+    assert stats["on_repeat"]["release_mbid"] == "m9"
