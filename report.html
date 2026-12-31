@@ -3,47 +3,102 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>bcix3 · 2026 in music</title>
+<script>document.documentElement.classList.add("js");</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg: #0d0d0d; --card: #181818; --border: #2a2a2a;
   --text: #f2f2f2; --muted: #9a9a9a; --accent: #d51007;
+  --g1: #d51007; --g2: #ff7a18; --g3: #ff2d78; --g4: #7a5cff;
 }
 * { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 body {
   margin: 0; background: var(--bg); color: var(--text);
   font-family: 'Barlow', -apple-system, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.5;
+  line-height: 1.5; overflow-x: hidden;
+}
+#progress {
+  position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 99;
+  background: linear-gradient(90deg, var(--g1), var(--g2), var(--g3), var(--g4));
 }
 .wrap { max-width: 920px; margin: 0 auto; padding: 48px 20px 64px; }
-.hero { text-align: center; padding: 24px 0 36px; }
+.hero { position: relative; overflow: hidden; text-align: center; padding: 40px 0 44px; }
+.hero-inner { position: relative; z-index: 1; }
+.blob {
+  position: absolute; border-radius: 50%; filter: blur(90px);
+  opacity: .32; z-index: 0; animation: float 14s ease-in-out infinite;
+}
+.blob.b1 { background: var(--g1); width: 420px; height: 420px; top: -140px; left: -100px; }
+.blob.b2 { background: var(--g4); width: 360px; height: 360px; bottom: -160px; right: -80px; animation-delay: -7s; }
+@keyframes float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(20px, 30px) scale(1.1); }
+}
 .kicker {
   color: var(--accent); text-transform: uppercase; letter-spacing: .2em;
-  font-size: .8rem; font-weight: 700; margin: 0;
+  font-size: .8rem; font-weight: 700; margin: 0 0 6px;
 }
-h1 { font-size: 3rem; margin: .2em 0 .1em; }
-.big { font-size: 5rem; font-weight: 700; margin: 0; color: var(--accent); line-height: 1.1; }
+h1 {
+  font-size: 3.2rem; margin: .2em 0 .1em; text-transform: uppercase;
+  letter-spacing: -.02em; line-height: 1.05;
+}
+.gradient-text {
+  background: linear-gradient(90deg, var(--g2), var(--g3), var(--g4));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.big {
+  font-size: 5.2rem; font-weight: 700; margin: 0; line-height: 1.1;
+  background: linear-gradient(90deg, var(--g1), var(--g2), var(--g3));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
 .hero .muted { font-size: 1.05rem; }
 .muted { color: var(--muted); }
+.eq { display: flex; gap: 5px; justify-content: center; align-items: flex-end; height: 36px; margin-top: 22px; }
+.eq span {
+  width: 6px; height: 100%; border-radius: 3px; transform-origin: bottom;
+  background: linear-gradient(180deg, var(--g2), var(--g1));
+  animation: eq 1.2s ease-in-out infinite;
+}
+.eq span:nth-child(2) { animation-delay: .2s; }
+.eq span:nth-child(3) { animation-delay: .4s; }
+.eq span:nth-child(4) { animation-delay: .1s; }
+.eq span:nth-child(5) { animation-delay: .3s; }
+@keyframes eq { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
 .card {
   background: var(--card); border: 1px solid var(--border);
   border-radius: 14px; padding: 24px; margin: 16px 0;
+  transition: transform .3s ease, box-shadow .3s ease;
 }
-.card h2 { margin: 0 0 16px; font-size: 1.25rem; }
-.narrative { font-size: 1.6rem; font-weight: 600; line-height: 1.4; }
+.card:hover { box-shadow: 0 14px 44px rgba(213, 16, 7, .14); }
+.card.reveal.visible:hover { transform: translateY(-4px); }
+.card h2 { margin: 0 0 16px; font-size: 1.4rem; text-transform: uppercase; letter-spacing: .01em; }
+.narrative { font-size: 1.7rem; font-weight: 600; line-height: 1.4; }
+.narrative strong {
+  background: linear-gradient(90deg, var(--g2), var(--g3));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
 .narrative .sub {
   display: block; font-size: 1rem; color: var(--muted);
   font-weight: 400; margin-top: 8px;
 }
-.row { margin: 14px 0; }
+.row {
+  margin: 14px 0; transition: opacity .5s ease, transform .5s ease;
+  transition-delay: var(--d, 0ms);
+}
 .row .label { display: flex; justify-content: space-between; gap: 12px; font-size: .95rem; }
 .row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row .rank { color: var(--accent); font-weight: 700; margin-right: 10px; }
 .row .by { color: var(--muted); }
 .row .count { color: var(--muted); white-space: nowrap; }
 .track { height: 8px; background: #242424; border-radius: 4px; margin-top: 6px; overflow: hidden; }
-.fill { height: 100%; background: var(--accent); border-radius: 4px; }
+.fill {
+  height: 100%; width: var(--w); border-radius: 4px;
+  background: linear-gradient(90deg, var(--g1), var(--g2));
+  transition: width .9s cubic-bezier(.22, 1, .36, 1);
+  transition-delay: var(--d, 0ms);
+}
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
 .grid .card { margin: 0; }
 .stat h3 {
@@ -55,23 +110,92 @@ h1 { font-size: 3rem; margin: .2em 0 .1em; }
 svg { width: 100%; height: auto; display: block; }
 svg text { fill: var(--muted); font-size: 11px; font-family: inherit; }
 svg text.val { fill: var(--text); font-size: 11px; }
-svg rect.bar { fill: var(--accent); }
+svg rect.bar {
+  fill: var(--accent); transform-box: fill-box; transform-origin: bottom;
+  transition: transform .9s cubic-bezier(.22, 1, .36, 1);
+  transition-delay: var(--d, 0ms);
+}
+.js .reveal {
+  opacity: 0; transform: translateY(26px);
+  transition: opacity .7s ease, transform .7s ease;
+  transition-delay: var(--d, 0ms);
+}
+.js .reveal.visible { opacity: 1; transform: none; }
+.js .reveal:not(.visible) .row { opacity: 0; transform: translateY(14px); }
+.js .reveal:not(.visible) .fill { width: 0; }
+.js .reveal:not(.visible) svg rect.bar { transform: scaleY(0); }
 footer { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 40px; }
 a { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+  .js .reveal { opacity: 1; transform: none; }
+  .js .reveal:not(.visible) .row { opacity: 1; transform: none; }
+  .js .reveal:not(.visible) .fill { width: var(--w); }
+  .js .reveal:not(.visible) svg rect.bar { transform: none; }
+}
 </style>
-</head><body><div class="wrap">
-<header class="hero">
+</head><body><div id="progress"></div><div class="wrap">
+<header class="hero reveal">
+<div class="blob b1" aria-hidden="true"></div>
+<div class="blob b2" aria-hidden="true"></div>
+<div class="hero-inner">
 <p class="kicker">bcix3 · last.fm → listenbrainz</p>
-<h1>2026 in music</h1>
-<p class="big">5,341</p><p class="muted">scrobbles</p><p class="muted">609 artists · 2,849 tracks · listened on 305 days</p>
-</header>
-<section class="card narrative">Your top artist was <strong>Mark Lanegan</strong>.<span class="sub">165 plays · 3.1% of your 2026</span></section>
-<section class="card narrative">On repeat: <strong>Electioneering</strong> by Radiohead.<span class="sub">11 plays in one day · 30 Mar 2026</span></section>
-<section class="card"><h2>Top artists</h2><div class="row"><div class="label"><span class="name"><span class="rank">1</span>Mark Lanegan</span><span class="count">165</span></div><div class="track"><div class="fill" style="width:100.0%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">2</span>Mogwai</span><span class="count">150</span></div><div class="track"><div class="fill" style="width:90.9%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">3</span>Viagra Boys</span><span class="count">141</span></div><div class="track"><div class="fill" style="width:85.5%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">4</span>Clutch</span><span class="count">128</span></div><div class="track"><div class="fill" style="width:77.6%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">5</span>Arab Strap</span><span class="count">120</span></div><div class="track"><div class="fill" style="width:72.7%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">6</span>All Them Witches</span><span class="count">104</span></div><div class="track"><div class="fill" style="width:63.0%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">7</span>Meryl Streek</span><span class="count">101</span></div><div class="track"><div class="fill" style="width:61.2%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">8</span>Fontaines D.C.</span><span class="count">100</span></div><div class="track"><div class="fill" style="width:60.6%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">9</span>Overhead, The Albatross</span><span class="count">91</span></div><div class="track"><div class="fill" style="width:55.2%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">10</span>Kurt Vile</span><span class="count">90</span></div><div class="track"><div class="fill" style="width:54.5%"></div></div></div></section>
-<section class="card"><h2>Top tracks</h2><div class="row"><div class="label"><span class="name"><span class="rank">1</span>Wasted Lands <span class="by">· Clutch</span></span><span class="count">36</span></div><div class="track"><div class="fill" style="width:100.0%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">2</span>I Get Noise <span class="by">· Arab Strap</span></span><span class="count">27</span></div><div class="track"><div class="fill" style="width:75.0%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">3</span>Paul Lynch <span class="by">· Overhead, The Albatross</span></span><span class="count">24</span></div><div class="track"><div class="fill" style="width:66.7%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">4</span>You You You <span class="by">· Arab Strap</span></span><span class="count">22</span></div><div class="track"><div class="fill" style="width:61.1%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">5</span>Ribbon Factory <span class="by">· Madra Salach</span></span><span class="count">21</span></div><div class="track"><div class="fill" style="width:58.3%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">6</span>Sarniezz <span class="by">· Angine de poitrine</span></span><span class="count">20</span></div><div class="track"><div class="fill" style="width:55.6%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">7</span>Minor Threat <span class="by">· Minor Threat</span></span><span class="count">20</span></div><div class="track"><div class="fill" style="width:55.6%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">8</span>Yellow 5 <span class="by">· Ron Gallo</span></span><span class="count">20</span></div><div class="track"><div class="fill" style="width:55.6%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">9</span>Nice Day To Go To The Pub <span class="by">· Cosmic Psychos</span></span><span class="count">19</span></div><div class="track"><div class="fill" style="width:52.8%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">10</span>Fighting For You <span class="by">· Arab Strap</span></span><span class="count">19</span></div><div class="track"><div class="fill" style="width:52.8%"></div></div></div></section>
-<section class="card"><h2>Top albums</h2><div class="row"><div class="label"><span class="name"><span class="rank">1</span>The Bad Fire <span class="by">· Mogwai</span></span><span class="count">67</span></div><div class="track"><div class="fill" style="width:100.0%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">2</span>Stories They Don&#x27;t Teach You At School <span class="by">· Meryl Streek</span></span><span class="count">64</span></div><div class="track"><div class="fill" style="width:95.5%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">3</span>Half-Told Tales <span class="by">· Arab Strap</span></span><span class="count">63</span></div><div class="track"><div class="fill" style="width:94.0%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">4</span>I Leave You This <span class="by">· Overhead, The Albatross</span></span><span class="count">62</span></div><div class="track"><div class="fill" style="width:92.5%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">5</span>Blues Funeral <span class="by">· Mark Lanegan</span></span><span class="count">45</span></div><div class="track"><div class="fill" style="width:67.2%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">6</span>The D They Put Between the R &amp; L <span class="by">· A Lazarus Soul</span></span><span class="count">44</span></div><div class="track"><div class="fill" style="width:65.7%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">7</span>Wet Leg <span class="by">· Wet Leg</span></span><span class="count">41</span></div><div class="track"><div class="fill" style="width:61.2%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">8</span>Somebody&#x27;s Knocking <span class="by">· Mark Lanegan Band</span></span><span class="count">41</span></div><div class="track"><div class="fill" style="width:61.2%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">9</span>High Risk Behaviour <span class="by">· The Chats</span></span><span class="count">36</span></div><div class="track"><div class="fill" style="width:53.7%"></div></div></div><div class="row"><div class="label"><span class="name"><span class="rank">10</span>Vol.II <span class="by">· Angine de poitrine</span></span><span class="count">36</span></div><div class="track"><div class="fill" style="width:53.7%"></div></div></div></section>
-<section class="card"><h2>Month by month</h2><svg viewBox="0 0 880 234" role="img" preserveAspectRatio="xMidYMid meet"><rect class="bar" x="11.7" y="85.2" width="49.9" height="114.8" rx="3"/><text class="val" x="36.7" y="79.2" text-anchor="middle">451</text><text x="36.7" y="220" text-anchor="middle">Jan</text><rect class="bar" x="85.1" y="90.1" width="49.9" height="109.9" rx="3"/><text class="val" x="110.0" y="84.1" text-anchor="middle">432</text><text x="110.0" y="220" text-anchor="middle">Feb</text><rect class="bar" x="158.4" y="21.1" width="49.9" height="178.9" rx="3"/><text class="val" x="183.3" y="15.1" text-anchor="middle">703</text><text x="183.3" y="220" text-anchor="middle">Mar</text><rect class="bar" x="231.7" y="131.0" width="49.9" height="69.0" rx="3"/><text class="val" x="256.7" y="125.0" text-anchor="middle">271</text><text x="256.7" y="220" text-anchor="middle">Apr</text><rect class="bar" x="305.1" y="168.2" width="49.9" height="31.8" rx="3"/><text class="val" x="330.0" y="162.2" text-anchor="middle">125</text><text x="330.0" y="220" text-anchor="middle">May</text><rect class="bar" x="378.4" y="103.3" width="49.9" height="96.7" rx="3"/><text class="val" x="403.3" y="97.3" text-anchor="middle">380</text><text x="403.3" y="220" text-anchor="middle">Jun</text><rect class="bar" x="451.7" y="146.8" width="49.9" height="53.2" rx="3"/><text class="val" x="476.7" y="140.8" text-anchor="middle">209</text><text x="476.7" y="220" text-anchor="middle">Jul</text><rect class="bar" x="525.1" y="108.7" width="49.9" height="91.3" rx="3"/><text class="val" x="550.0" y="102.7" text-anchor="middle">359</text><text x="550.0" y="220" text-anchor="middle">Aug</text><rect class="bar" x="598.4" y="63.9" width="49.9" height="136.1" rx="3"/><text class="val" x="623.3" y="57.9" text-anchor="middle">535</text><text x="623.3" y="220" text-anchor="middle">Sep</text><rect class="bar" x="671.7" y="52.7" width="49.9" height="147.3" rx="3"/><text class="val" x="696.7" y="46.7" text-anchor="middle">579</text><text x="696.7" y="220" text-anchor="middle">Oct</text><rect class="bar" x="745.1" y="70.0" width="49.9" height="130.0" rx="3"/><text class="val" x="770.0" y="64.0" text-anchor="middle">511</text><text x="770.0" y="220" text-anchor="middle">Nov</text><rect class="bar" x="818.4" y="0.0" width="49.9" height="200.0" rx="3"/><text class="val" x="843.3" y="-6.0" text-anchor="middle">786</text><text x="843.3" y="220" text-anchor="middle">Dec</text></svg></section>
-<section class="card"><h2>When you listened <span class="muted">(Europe/London)</span></h2><svg viewBox="0 0 880 234" role="img" preserveAspectRatio="xMidYMid meet"><rect class="bar" x="5.9" y="199.7" width="24.9" height="0.3" rx="3"/><text x="18.3" y="220" text-anchor="middle">00</text><text x="55.0" y="220" text-anchor="middle">01</text><text x="91.7" y="220" text-anchor="middle">02</text><rect class="bar" x="115.9" y="199.4" width="24.9" height="0.6" rx="3"/><text x="128.3" y="220" text-anchor="middle">03</text><rect class="bar" x="152.5" y="197.3" width="24.9" height="2.7" rx="3"/><text x="165.0" y="220" text-anchor="middle">04</text><rect class="bar" x="189.2" y="198.2" width="24.9" height="1.8" rx="3"/><text x="201.7" y="220" text-anchor="middle">05</text><rect class="bar" x="225.9" y="188.3" width="24.9" height="11.7" rx="3"/><text x="238.3" y="220" text-anchor="middle">06</text><rect class="bar" x="262.5" y="171.4" width="24.9" height="28.6" rx="3"/><text x="275.0" y="220" text-anchor="middle">07</text><rect class="bar" x="299.2" y="46.7" width="24.9" height="153.3" rx="3"/><text x="311.7" y="220" text-anchor="middle">08</text><rect class="bar" x="335.9" y="108.1" width="24.9" height="91.9" rx="3"/><text x="348.3" y="220" text-anchor="middle">09</text><rect class="bar" x="372.5" y="91.6" width="24.9" height="108.4" rx="3"/><text x="385.0" y="220" text-anchor="middle">10</text><rect class="bar" x="409.2" y="81.9" width="24.9" height="118.1" rx="3"/><text x="421.7" y="220" text-anchor="middle">11</text><rect class="bar" x="445.9" y="107.8" width="24.9" height="92.2" rx="3"/><text x="458.3" y="220" text-anchor="middle">12</text><rect class="bar" x="482.5" y="65.7" width="24.9" height="134.3" rx="3"/><text x="495.0" y="220" text-anchor="middle">13</text><rect class="bar" x="519.2" y="47.0" width="24.9" height="153.0" rx="3"/><text x="531.7" y="220" text-anchor="middle">14</text><rect class="bar" x="555.9" y="0.0" width="24.9" height="200.0" rx="3"/><text x="568.3" y="220" text-anchor="middle">15</text><rect class="bar" x="592.5" y="43.7" width="24.9" height="156.3" rx="3"/><text x="605.0" y="220" text-anchor="middle">16</text><rect class="bar" x="629.2" y="135.5" width="24.9" height="64.5" rx="3"/><text x="641.7" y="220" text-anchor="middle">17</text><rect class="bar" x="665.9" y="159.9" width="24.9" height="40.1" rx="3"/><text x="678.3" y="220" text-anchor="middle">18</text><rect class="bar" x="702.5" y="103.9" width="24.9" height="96.1" rx="3"/><text x="715.0" y="220" text-anchor="middle">19</text><rect class="bar" x="739.2" y="86.4" width="24.9" height="113.6" rx="3"/><text x="751.7" y="220" text-anchor="middle">20</text><rect class="bar" x="775.9" y="164.5" width="24.9" height="35.5" rx="3"/><text x="788.3" y="220" text-anchor="middle">21</text><rect class="bar" x="812.5" y="195.2" width="24.9" height="4.8" rx="3"/><text x="825.0" y="220" text-anchor="middle">22</text><rect class="bar" x="849.2" y="199.1" width="24.9" height="0.9" rx="3"/><text x="861.7" y="220" text-anchor="middle">23</text></svg></section>
-<div class="grid"><div class="card stat"><h3>Busiest day</h3><p class="stat-value">89 scrobbles</p><p class="muted">13 Oct 2026</p></div><div class="card stat"><h3>Busiest month</h3><p class="stat-value">December</p><p class="muted">786 scrobbles</p></div><div class="card stat"><h3>Longest streak</h3><p class="stat-value">53 days</p><p class="muted">9 Nov 2026 → 31 Dec 2026</p></div><div class="card stat"><h3>Busiest weekday</h3><p class="stat-value">Monday</p></div><div class="card stat"><h3>One-hit wonders</h3><p class="stat-value">1,961</p><p class="muted">tracks you played exactly once</p></div><div class="card stat"><h3>Daily average</h3><p class="stat-value">17.5</p><p class="muted">scrobbles per day you listened</p></div><div class="card stat"><h3>All-year artists</h3><p class="stat-value">3</p><p class="muted">played in all 12 months: Mark Lanegan, Mogwai, Viagra Boys</p></div></div>
-<footer>Generated 31 Dec 2026 23:31 UTC · data: ListenBrainz (Last.fm import) · times shown in Europe/London · 1 Jan 2026 – 31 Dec 2026</footer>
-</div></body></html>
+<h1 class="gradient-text">2026 in music</h1>
+<p class="big"><span class="countup" data-target="5341">5,341</span></p><p class="muted">scrobbles</p><p class="muted">609 artists · 2,849 tracks · listened on 305 days</p><div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+</div></header>
+<section class="card narrative reveal">Your top artist was <strong>Mark Lanegan</strong>.<span class="sub">165 plays · 3.1% of your 2026</span></section>
+<section class="card narrative reveal">On repeat: <strong>Electioneering</strong> by Radiohead.<span class="sub">11 plays in one day · 30 Mar 2026</span></section>
+<section class="card reveal"><p class="kicker">01</p><h2>Top artists</h2><div class="row" style="--d:70ms"><div class="label"><span class="name"><span class="rank">1</span>Mark Lanegan</span><span class="count">165</span></div><div class="track"><div class="fill" style="--w:100.0%"></div></div></div><div class="row" style="--d:140ms"><div class="label"><span class="name"><span class="rank">2</span>Mogwai</span><span class="count">150</span></div><div class="track"><div class="fill" style="--w:90.9%"></div></div></div><div class="row" style="--d:210ms"><div class="label"><span class="name"><span class="rank">3</span>Viagra Boys</span><span class="count">141</span></div><div class="track"><div class="fill" style="--w:85.5%"></div></div></div><div class="row" style="--d:280ms"><div class="label"><span class="name"><span class="rank">4</span>Clutch</span><span class="count">128</span></div><div class="track"><div class="fill" style="--w:77.6%"></div></div></div><div class="row" style="--d:350ms"><div class="label"><span class="name"><span class="rank">5</span>Arab Strap</span><span class="count">120</span></div><div class="track"><div class="fill" style="--w:72.7%"></div></div></div><div class="row" style="--d:420ms"><div class="label"><span class="name"><span class="rank">6</span>All Them Witches</span><span class="count">104</span></div><div class="track"><div class="fill" style="--w:63.0%"></div></div></div><div class="row" style="--d:490ms"><div class="label"><span class="name"><span class="rank">7</span>Meryl Streek</span><span class="count">101</span></div><div class="track"><div class="fill" style="--w:61.2%"></div></div></div><div class="row" style="--d:560ms"><div class="label"><span class="name"><span class="rank">8</span>Fontaines D.C.</span><span class="count">100</span></div><div class="track"><div class="fill" style="--w:60.6%"></div></div></div><div class="row" style="--d:630ms"><div class="label"><span class="name"><span class="rank">9</span>Overhead, The Albatross</span><span class="count">91</span></div><div class="track"><div class="fill" style="--w:55.2%"></div></div></div><div class="row" style="--d:700ms"><div class="label"><span class="name"><span class="rank">10</span>Kurt Vile</span><span class="count">90</span></div><div class="track"><div class="fill" style="--w:54.5%"></div></div></div></section>
+<section class="card reveal"><p class="kicker">02</p><h2>Top tracks</h2><div class="row" style="--d:70ms"><div class="label"><span class="name"><span class="rank">1</span>Wasted Lands <span class="by">· Clutch</span></span><span class="count">36</span></div><div class="track"><div class="fill" style="--w:100.0%"></div></div></div><div class="row" style="--d:140ms"><div class="label"><span class="name"><span class="rank">2</span>I Get Noise <span class="by">· Arab Strap</span></span><span class="count">27</span></div><div class="track"><div class="fill" style="--w:75.0%"></div></div></div><div class="row" style="--d:210ms"><div class="label"><span class="name"><span class="rank">3</span>Paul Lynch <span class="by">· Overhead, The Albatross</span></span><span class="count">24</span></div><div class="track"><div class="fill" style="--w:66.7%"></div></div></div><div class="row" style="--d:280ms"><div class="label"><span class="name"><span class="rank">4</span>You You You <span class="by">· Arab Strap</span></span><span class="count">22</span></div><div class="track"><div class="fill" style="--w:61.1%"></div></div></div><div class="row" style="--d:350ms"><div class="label"><span class="name"><span class="rank">5</span>Ribbon Factory <span class="by">· Madra Salach</span></span><span class="count">21</span></div><div class="track"><div class="fill" style="--w:58.3%"></div></div></div><div class="row" style="--d:420ms"><div class="label"><span class="name"><span class="rank">6</span>Sarniezz <span class="by">· Angine de poitrine</span></span><span class="count">20</span></div><div class="track"><div class="fill" style="--w:55.6%"></div></div></div><div class="row" style="--d:490ms"><div class="label"><span class="name"><span class="rank">7</span>Minor Threat <span class="by">· Minor Threat</span></span><span class="count">20</span></div><div class="track"><div class="fill" style="--w:55.6%"></div></div></div><div class="row" style="--d:560ms"><div class="label"><span class="name"><span class="rank">8</span>Yellow 5 <span class="by">· Ron Gallo</span></span><span class="count">20</span></div><div class="track"><div class="fill" style="--w:55.6%"></div></div></div><div class="row" style="--d:630ms"><div class="label"><span class="name"><span class="rank">9</span>Nice Day To Go To The Pub <span class="by">· Cosmic Psychos</span></span><span class="count">19</span></div><div class="track"><div class="fill" style="--w:52.8%"></div></div></div><div class="row" style="--d:700ms"><div class="label"><span class="name"><span class="rank">10</span>Fighting For You <span class="by">· Arab Strap</span></span><span class="count">19</span></div><div class="track"><div class="fill" style="--w:52.8%"></div></div></div></section>
+<section class="card reveal"><p class="kicker">03</p><h2>Top albums</h2><div class="row" style="--d:70ms"><div class="label"><span class="name"><span class="rank">1</span>The Bad Fire <span class="by">· Mogwai</span></span><span class="count">67</span></div><div class="track"><div class="fill" style="--w:100.0%"></div></div></div><div class="row" style="--d:140ms"><div class="label"><span class="name"><span class="rank">2</span>Stories They Don&#x27;t Teach You At School <span class="by">· Meryl Streek</span></span><span class="count">64</span></div><div class="track"><div class="fill" style="--w:95.5%"></div></div></div><div class="row" style="--d:210ms"><div class="label"><span class="name"><span class="rank">3</span>Half-Told Tales <span class="by">· Arab Strap</span></span><span class="count">63</span></div><div class="track"><div class="fill" style="--w:94.0%"></div></div></div><div class="row" style="--d:280ms"><div class="label"><span class="name"><span class="rank">4</span>I Leave You This <span class="by">· Overhead, The Albatross</span></span><span class="count">62</span></div><div class="track"><div class="fill" style="--w:92.5%"></div></div></div><div class="row" style="--d:350ms"><div class="label"><span class="name"><span class="rank">5</span>Blues Funeral <span class="by">· Mark Lanegan</span></span><span class="count">45</span></div><div class="track"><div class="fill" style="--w:67.2%"></div></div></div><div class="row" style="--d:420ms"><div class="label"><span class="name"><span class="rank">6</span>The D They Put Between the R &amp; L <span class="by">· A Lazarus Soul</span></span><span class="count">44</span></div><div class="track"><div class="fill" style="--w:65.7%"></div></div></div><div class="row" style="--d:490ms"><div class="label"><span class="name"><span class="rank">7</span>Wet Leg <span class="by">· Wet Leg</span></span><span class="count">41</span></div><div class="track"><div class="fill" style="--w:61.2%"></div></div></div><div class="row" style="--d:560ms"><div class="label"><span class="name"><span class="rank">8</span>Somebody&#x27;s Knocking <span class="by">· Mark Lanegan Band</span></span><span class="count">41</span></div><div class="track"><div class="fill" style="--w:61.2%"></div></div></div><div class="row" style="--d:630ms"><div class="label"><span class="name"><span class="rank">9</span>High Risk Behaviour <span class="by">· The Chats</span></span><span class="count">36</span></div><div class="track"><div class="fill" style="--w:53.7%"></div></div></div><div class="row" style="--d:700ms"><div class="label"><span class="name"><span class="rank">10</span>Vol.II <span class="by">· Angine de poitrine</span></span><span class="count">36</span></div><div class="track"><div class="fill" style="--w:53.7%"></div></div></div></section>
+<section class="card reveal"><p class="kicker">04</p><h2>Month by month</h2><svg viewBox="0 0 880 234" role="img" preserveAspectRatio="xMidYMid meet"><rect class="bar" style="--d:0ms" x="11.7" y="85.2" width="49.9" height="114.8" rx="3"/><text class="val" x="36.7" y="79.2" text-anchor="middle">451</text><text x="36.7" y="220" text-anchor="middle">Jan</text><rect class="bar" style="--d:45ms" x="85.1" y="90.1" width="49.9" height="109.9" rx="3"/><text class="val" x="110.0" y="84.1" text-anchor="middle">432</text><text x="110.0" y="220" text-anchor="middle">Feb</text><rect class="bar" style="--d:90ms" x="158.4" y="21.1" width="49.9" height="178.9" rx="3"/><text class="val" x="183.3" y="15.1" text-anchor="middle">703</text><text x="183.3" y="220" text-anchor="middle">Mar</text><rect class="bar" style="--d:135ms" x="231.7" y="131.0" width="49.9" height="69.0" rx="3"/><text class="val" x="256.7" y="125.0" text-anchor="middle">271</text><text x="256.7" y="220" text-anchor="middle">Apr</text><rect class="bar" style="--d:180ms" x="305.1" y="168.2" width="49.9" height="31.8" rx="3"/><text class="val" x="330.0" y="162.2" text-anchor="middle">125</text><text x="330.0" y="220" text-anchor="middle">May</text><rect class="bar" style="--d:225ms" x="378.4" y="103.3" width="49.9" height="96.7" rx="3"/><text class="val" x="403.3" y="97.3" text-anchor="middle">380</text><text x="403.3" y="220" text-anchor="middle">Jun</text><rect class="bar" style="--d:270ms" x="451.7" y="146.8" width="49.9" height="53.2" rx="3"/><text class="val" x="476.7" y="140.8" text-anchor="middle">209</text><text x="476.7" y="220" text-anchor="middle">Jul</text><rect class="bar" style="--d:315ms" x="525.1" y="108.7" width="49.9" height="91.3" rx="3"/><text class="val" x="550.0" y="102.7" text-anchor="middle">359</text><text x="550.0" y="220" text-anchor="middle">Aug</text><rect class="bar" style="--d:360ms" x="598.4" y="63.9" width="49.9" height="136.1" rx="3"/><text class="val" x="623.3" y="57.9" text-anchor="middle">535</text><text x="623.3" y="220" text-anchor="middle">Sep</text><rect class="bar" style="--d:405ms" x="671.7" y="52.7" width="49.9" height="147.3" rx="3"/><text class="val" x="696.7" y="46.7" text-anchor="middle">579</text><text x="696.7" y="220" text-anchor="middle">Oct</text><rect class="bar" style="--d:450ms" x="745.1" y="70.0" width="49.9" height="130.0" rx="3"/><text class="val" x="770.0" y="64.0" text-anchor="middle">511</text><text x="770.0" y="220" text-anchor="middle">Nov</text><rect class="bar" style="--d:495ms" x="818.4" y="0.0" width="49.9" height="200.0" rx="3"/><text class="val" x="843.3" y="-6.0" text-anchor="middle">786</text><text x="843.3" y="220" text-anchor="middle">Dec</text></svg></section>
+<section class="card reveal"><p class="kicker">05</p><h2>When you listened <span class="muted">(Europe/London)</span></h2><svg viewBox="0 0 880 234" role="img" preserveAspectRatio="xMidYMid meet"><rect class="bar" style="--d:0ms" x="5.9" y="199.7" width="24.9" height="0.3" rx="3"/><text x="18.3" y="220" text-anchor="middle">00</text><text x="55.0" y="220" text-anchor="middle">01</text><text x="91.7" y="220" text-anchor="middle">02</text><rect class="bar" style="--d:135ms" x="115.9" y="199.4" width="24.9" height="0.6" rx="3"/><text x="128.3" y="220" text-anchor="middle">03</text><rect class="bar" style="--d:180ms" x="152.5" y="197.3" width="24.9" height="2.7" rx="3"/><text x="165.0" y="220" text-anchor="middle">04</text><rect class="bar" style="--d:225ms" x="189.2" y="198.2" width="24.9" height="1.8" rx="3"/><text x="201.7" y="220" text-anchor="middle">05</text><rect class="bar" style="--d:270ms" x="225.9" y="188.3" width="24.9" height="11.7" rx="3"/><text x="238.3" y="220" text-anchor="middle">06</text><rect class="bar" style="--d:315ms" x="262.5" y="171.4" width="24.9" height="28.6" rx="3"/><text x="275.0" y="220" text-anchor="middle">07</text><rect class="bar" style="--d:360ms" x="299.2" y="46.7" width="24.9" height="153.3" rx="3"/><text x="311.7" y="220" text-anchor="middle">08</text><rect class="bar" style="--d:405ms" x="335.9" y="108.1" width="24.9" height="91.9" rx="3"/><text x="348.3" y="220" text-anchor="middle">09</text><rect class="bar" style="--d:450ms" x="372.5" y="91.6" width="24.9" height="108.4" rx="3"/><text x="385.0" y="220" text-anchor="middle">10</text><rect class="bar" style="--d:495ms" x="409.2" y="81.9" width="24.9" height="118.1" rx="3"/><text x="421.7" y="220" text-anchor="middle">11</text><rect class="bar" style="--d:540ms" x="445.9" y="107.8" width="24.9" height="92.2" rx="3"/><text x="458.3" y="220" text-anchor="middle">12</text><rect class="bar" style="--d:585ms" x="482.5" y="65.7" width="24.9" height="134.3" rx="3"/><text x="495.0" y="220" text-anchor="middle">13</text><rect class="bar" style="--d:630ms" x="519.2" y="47.0" width="24.9" height="153.0" rx="3"/><text x="531.7" y="220" text-anchor="middle">14</text><rect class="bar" style="--d:675ms" x="555.9" y="0.0" width="24.9" height="200.0" rx="3"/><text x="568.3" y="220" text-anchor="middle">15</text><rect class="bar" style="--d:720ms" x="592.5" y="43.7" width="24.9" height="156.3" rx="3"/><text x="605.0" y="220" text-anchor="middle">16</text><rect class="bar" style="--d:765ms" x="629.2" y="135.5" width="24.9" height="64.5" rx="3"/><text x="641.7" y="220" text-anchor="middle">17</text><rect class="bar" style="--d:810ms" x="665.9" y="159.9" width="24.9" height="40.1" rx="3"/><text x="678.3" y="220" text-anchor="middle">18</text><rect class="bar" style="--d:855ms" x="702.5" y="103.9" width="24.9" height="96.1" rx="3"/><text x="715.0" y="220" text-anchor="middle">19</text><rect class="bar" style="--d:900ms" x="739.2" y="86.4" width="24.9" height="113.6" rx="3"/><text x="751.7" y="220" text-anchor="middle">20</text><rect class="bar" style="--d:945ms" x="775.9" y="164.5" width="24.9" height="35.5" rx="3"/><text x="788.3" y="220" text-anchor="middle">21</text><rect class="bar" style="--d:990ms" x="812.5" y="195.2" width="24.9" height="4.8" rx="3"/><text x="825.0" y="220" text-anchor="middle">22</text><rect class="bar" style="--d:1035ms" x="849.2" y="199.1" width="24.9" height="0.9" rx="3"/><text x="861.7" y="220" text-anchor="middle">23</text></svg></section>
+<div class="grid"><div class="card stat reveal" style="--d:0ms"><h3>Busiest day</h3><p class="stat-value">89 scrobbles</p><p class="muted">13 Oct 2026</p></div><div class="card stat reveal" style="--d:80ms"><h3>Busiest month</h3><p class="stat-value">December</p><p class="muted">786 scrobbles</p></div><div class="card stat reveal" style="--d:160ms"><h3>Longest streak</h3><p class="stat-value">53 days</p><p class="muted">9 Nov 2026 → 31 Dec 2026</p></div><div class="card stat reveal" style="--d:240ms"><h3>Busiest weekday</h3><p class="stat-value">Monday</p></div><div class="card stat reveal" style="--d:320ms"><h3>One-hit wonders</h3><p class="stat-value">1,961</p><p class="muted">tracks you played exactly once</p></div><div class="card stat reveal" style="--d:400ms"><h3>Daily average</h3><p class="stat-value">17.5</p><p class="muted">scrobbles per day you listened</p></div><div class="card stat reveal" style="--d:480ms"><h3>All-year artists</h3><p class="stat-value">3</p><p class="muted">played in all 12 months: Mark Lanegan, Mogwai, Viagra Boys</p></div></div>
+<footer>Generated 31 Dec 2026 23:35 UTC · data: ListenBrainz (Last.fm import) · times shown in Europe/London · 1 Jan 2026 – 31 Dec 2026</footer>
+</div>
+
+<script>
+var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (reduced) {
+  document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('visible'); });
+} else {
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+
+  document.querySelectorAll('.countup').forEach(function (el) {
+    var target = parseInt(el.getAttribute('data-target'), 10);
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) { return; }
+        observer.disconnect();
+        var start = null;
+        function step(timestamp) {
+          if (!start) { start = timestamp; }
+          var progress = Math.min((timestamp - start) / 1400, 1);
+          var eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = Math.round(target * eased).toLocaleString('en-GB');
+          if (progress < 1) { requestAnimationFrame(step); }
+        }
+        requestAnimationFrame(step);
+      });
+    }, { threshold: 0.4 });
+    observer.observe(el);
+  });
+}
+var bar = document.getElementById('progress');
+window.addEventListener('scroll', function () {
+  var doc = document.documentElement;
+  var max = doc.scrollHeight - doc.clientHeight;
+  bar.style.width = (max > 0 ? (doc.scrollTop / max) * 100 : 0) + '%';
+}, { passive: true });
+</script>
+
+</body></html>

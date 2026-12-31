@@ -30,6 +30,11 @@ def test_report_contains_key_sections():
     assert "When you listened" in html
     assert "<svg" in html
     assert "2 scrobbles" in html
+    assert "<script>" in html
+    assert "prefers-reduced-motion" in html
+    assert 'class="countup"' in html
+    assert 'id="progress"' in html
+    assert "IntersectionObserver" in html
 
 
 def test_report_escapes_user_data():

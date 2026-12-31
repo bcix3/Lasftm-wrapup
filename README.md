@@ -1,8 +1,11 @@
 # Lasftm-wrapup
 
 A Spotify-Wrapped-style year-in-music report for your **Last.fm** listening
-history, generated as a single self-contained HTML page (dark Last.fm look,
-Wrapped-style narrative cards).
+history, generated as a single self-contained HTML page. Dark Last.fm look
+with animated Wrapped-style presentation: gradient hero with equalizer,
+count-up totals, scroll-triggered reveals, staggered bars and growing charts,
+and a scroll progress bar. All animation is CSS + vanilla JS inline in the
+file, works offline, and respects `prefers-reduced-motion`.
 
 ## Where the data comes from
 
