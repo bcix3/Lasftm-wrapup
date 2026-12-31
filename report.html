@@ -126,6 +126,82 @@ svg rect.bar {
 .js .reveal:not(.visible) svg rect.bar { transform: scaleY(0); }
 footer { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 40px; }
 a { color: var(--accent); }
+.js-only { display: none !important; }
+.js .js-only { display: inline-block !important; }
+.story-button {
+  margin-top: 22px; padding: 12px 28px; font: inherit; font-weight: 700;
+  font-size: 1rem; color: #fff; border: 0; border-radius: 999px; cursor: pointer;
+  letter-spacing: .04em; background: linear-gradient(90deg, var(--g1), var(--g3));
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.story-button:hover { transform: scale(1.05); box-shadow: 0 8px 30px rgba(213, 16, 7, .4); }
+.story-fab {
+  position: fixed; bottom: 18px; right: 18px; z-index: 50;
+  width: 52px; height: 52px; border-radius: 50%; border: 0; cursor: pointer;
+  color: #fff; font-size: 1.1rem; background: linear-gradient(135deg, var(--g1), var(--g4));
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .5);
+}
+.story { position: fixed; inset: 0; z-index: 200; display: none; background: #000; }
+.story.open { display: block; }
+.slide {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; text-align: center;
+  padding: 80px 28px; opacity: 0; visibility: hidden; transform: translateX(60px);
+  transition: opacity .45s ease, transform .45s ease, visibility .45s;
+}
+.slide.active { opacity: 1; visibility: visible; transform: none; z-index: 2; }
+.slide .content { max-width: 780px; }
+.slide .kicker { color: rgba(255, 255, 255, .85); }
+.slide h2 {
+  color: #fff; font-size: clamp(2rem, 6vw, 4rem); text-transform: uppercase;
+  line-height: 1.05; margin: .2em 0; letter-spacing: -.02em;
+}
+.slide .big-stat {
+  color: #fff; font-size: clamp(3.5rem, 12vw, 7rem); font-weight: 700;
+  line-height: 1; margin: .05em 0;
+}
+.slide .sub { color: rgba(255, 255, 255, .85); font-size: 1.15rem; }
+.slide .anim { opacity: 0; }
+.slide.active .anim {
+  animation: slideUp .7s cubic-bezier(.22, 1, .36, 1) forwards;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(34px); }
+  to { opacity: 1; transform: none; }
+}
+.g1 { background: linear-gradient(160deg, #d51007, #7a1030 60%, #120608); }
+.g2 { background: linear-gradient(160deg, #ff7a18, #d51007 55%, #1a0605); }
+.g3 { background: linear-gradient(160deg, #ff2d78, #7a5cff 65%, #0d0616); }
+.g4 { background: linear-gradient(160deg, #7a5cff, #2b1a78 60%, #08061a); }
+.g5 { background: linear-gradient(160deg, #0f7a5c, #0d3b2e 60%, #04120d); }
+.g6 { background: linear-gradient(160deg, #b8860b, #7a1030 65%, #120608); }
+.segments {
+  position: absolute; top: 14px; left: 14px; right: 14px;
+  display: flex; gap: 6px; z-index: 5;
+}
+.segments span { flex: 1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .28); }
+.segments span.done { background: rgba(255, 255, 255, .65); }
+.segments span.active { background: #fff; }
+.story-close {
+  position: absolute; top: 26px; right: 16px; z-index: 6;
+  background: rgba(0, 0, 0, .35); color: #fff; border: 0; border-radius: 50%;
+  width: 38px; height: 38px; font-size: 1.2rem; cursor: pointer;
+}
+.story-counter {
+  position: absolute; top: 30px; left: 18px; z-index: 6;
+  color: rgba(255, 255, 255, .85); font-size: .85rem; letter-spacing: .1em;
+}
+.nav {
+  position: absolute; top: 0; bottom: 0; width: 32%;
+  background: transparent; border: 0; cursor: pointer; z-index: 4;
+}
+.nav.prev { left: 0; }
+.nav.next { right: 0; }
+.story-hint {
+  position: absolute; bottom: 22px; left: 0; right: 0; text-align: center;
+  color: rgba(255, 255, 255, .6); font-size: .8rem; z-index: 5;
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
@@ -133,6 +209,7 @@ a { color: var(--accent); }
   .js .reveal:not(.visible) .row { opacity: 1; transform: none; }
   .js .reveal:not(.visible) .fill { width: var(--w); }
   .js .reveal:not(.visible) svg rect.bar { transform: none; }
+  .slide .anim { opacity: 1; }
 }
 </style>
 </head><body><div id="progress"></div><div class="wrap">
@@ -142,8 +219,9 @@ a { color: var(--accent); }
 <div class="hero-inner">
 <p class="kicker">bcix3 · last.fm → listenbrainz</p>
 <h1 class="gradient-text">2026 in music</h1>
-<p class="big"><span class="countup" data-target="5341">5,341</span></p><p class="muted">scrobbles</p><p class="muted">609 artists · 2,849 tracks · listened on 305 days</p><div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+<p class="big"><span class="countup" data-target="5341">5,341</span></p><p class="muted">scrobbles</p><p class="muted">609 artists · 2,849 tracks · listened on 305 days</p><div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><button class="story-open story-button js-only" type="button">▶ Story mode</button>
 </div></header>
+<button class="story-open story-fab js-only" type="button" aria-label="Open story mode">▶</button>
 <section class="card narrative reveal">Your top artist was <strong>Mark Lanegan</strong>.<span class="sub">165 plays · 3.1% of your 2026</span></section>
 <section class="card narrative reveal">On repeat: <strong>Electioneering</strong> by Radiohead.<span class="sub">11 plays in one day · 30 Mar 2026</span></section>
 <section class="card reveal"><p class="kicker">01</p><h2>Top artists</h2><div class="row" style="--d:70ms"><div class="label"><span class="name"><span class="rank">1</span>Mark Lanegan</span><span class="count">165</span></div><div class="track"><div class="fill" style="--w:100.0%"></div></div></div><div class="row" style="--d:140ms"><div class="label"><span class="name"><span class="rank">2</span>Mogwai</span><span class="count">150</span></div><div class="track"><div class="fill" style="--w:90.9%"></div></div></div><div class="row" style="--d:210ms"><div class="label"><span class="name"><span class="rank">3</span>Viagra Boys</span><span class="count">141</span></div><div class="track"><div class="fill" style="--w:85.5%"></div></div></div><div class="row" style="--d:280ms"><div class="label"><span class="name"><span class="rank">4</span>Clutch</span><span class="count">128</span></div><div class="track"><div class="fill" style="--w:77.6%"></div></div></div><div class="row" style="--d:350ms"><div class="label"><span class="name"><span class="rank">5</span>Arab Strap</span><span class="count">120</span></div><div class="track"><div class="fill" style="--w:72.7%"></div></div></div><div class="row" style="--d:420ms"><div class="label"><span class="name"><span class="rank">6</span>All Them Witches</span><span class="count">104</span></div><div class="track"><div class="fill" style="--w:63.0%"></div></div></div><div class="row" style="--d:490ms"><div class="label"><span class="name"><span class="rank">7</span>Meryl Streek</span><span class="count">101</span></div><div class="track"><div class="fill" style="--w:61.2%"></div></div></div><div class="row" style="--d:560ms"><div class="label"><span class="name"><span class="rank">8</span>Fontaines D.C.</span><span class="count">100</span></div><div class="track"><div class="fill" style="--w:60.6%"></div></div></div><div class="row" style="--d:630ms"><div class="label"><span class="name"><span class="rank">9</span>Overhead, The Albatross</span><span class="count">91</span></div><div class="track"><div class="fill" style="--w:55.2%"></div></div></div><div class="row" style="--d:700ms"><div class="label"><span class="name"><span class="rank">10</span>Kurt Vile</span><span class="count">90</span></div><div class="track"><div class="fill" style="--w:54.5%"></div></div></div></section>
@@ -152,8 +230,9 @@ a { color: var(--accent); }
 <section class="card reveal"><p class="kicker">04</p><h2>Month by month</h2><svg viewBox="0 0 880 234" role="img" preserveAspectRatio="xMidYMid meet"><rect class="bar" style="--d:0ms" x="11.7" y="85.2" width="49.9" height="114.8" rx="3"/><text class="val" x="36.7" y="79.2" text-anchor="middle">451</text><text x="36.7" y="220" text-anchor="middle">Jan</text><rect class="bar" style="--d:45ms" x="85.1" y="90.1" width="49.9" height="109.9" rx="3"/><text class="val" x="110.0" y="84.1" text-anchor="middle">432</text><text x="110.0" y="220" text-anchor="middle">Feb</text><rect class="bar" style="--d:90ms" x="158.4" y="21.1" width="49.9" height="178.9" rx="3"/><text class="val" x="183.3" y="15.1" text-anchor="middle">703</text><text x="183.3" y="220" text-anchor="middle">Mar</text><rect class="bar" style="--d:135ms" x="231.7" y="131.0" width="49.9" height="69.0" rx="3"/><text class="val" x="256.7" y="125.0" text-anchor="middle">271</text><text x="256.7" y="220" text-anchor="middle">Apr</text><rect class="bar" style="--d:180ms" x="305.1" y="168.2" width="49.9" height="31.8" rx="3"/><text class="val" x="330.0" y="162.2" text-anchor="middle">125</text><text x="330.0" y="220" text-anchor="middle">May</text><rect class="bar" style="--d:225ms" x="378.4" y="103.3" width="49.9" height="96.7" rx="3"/><text class="val" x="403.3" y="97.3" text-anchor="middle">380</text><text x="403.3" y="220" text-anchor="middle">Jun</text><rect class="bar" style="--d:270ms" x="451.7" y="146.8" width="49.9" height="53.2" rx="3"/><text class="val" x="476.7" y="140.8" text-anchor="middle">209</text><text x="476.7" y="220" text-anchor="middle">Jul</text><rect class="bar" style="--d:315ms" x="525.1" y="108.7" width="49.9" height="91.3" rx="3"/><text class="val" x="550.0" y="102.7" text-anchor="middle">359</text><text x="550.0" y="220" text-anchor="middle">Aug</text><rect class="bar" style="--d:360ms" x="598.4" y="63.9" width="49.9" height="136.1" rx="3"/><text class="val" x="623.3" y="57.9" text-anchor="middle">535</text><text x="623.3" y="220" text-anchor="middle">Sep</text><rect class="bar" style="--d:405ms" x="671.7" y="52.7" width="49.9" height="147.3" rx="3"/><text class="val" x="696.7" y="46.7" text-anchor="middle">579</text><text x="696.7" y="220" text-anchor="middle">Oct</text><rect class="bar" style="--d:450ms" x="745.1" y="70.0" width="49.9" height="130.0" rx="3"/><text class="val" x="770.0" y="64.0" text-anchor="middle">511</text><text x="770.0" y="220" text-anchor="middle">Nov</text><rect class="bar" style="--d:495ms" x="818.4" y="0.0" width="49.9" height="200.0" rx="3"/><text class="val" x="843.3" y="-6.0" text-anchor="middle">786</text><text x="843.3" y="220" text-anchor="middle">Dec</text></svg></section>
 <section class="card reveal"><p class="kicker">05</p><h2>When you listened <span class="muted">(Europe/London)</span></h2><svg viewBox="0 0 880 234" role="img" preserveAspectRatio="xMidYMid meet"><rect class="bar" style="--d:0ms" x="5.9" y="199.7" width="24.9" height="0.3" rx="3"/><text x="18.3" y="220" text-anchor="middle">00</text><text x="55.0" y="220" text-anchor="middle">01</text><text x="91.7" y="220" text-anchor="middle">02</text><rect class="bar" style="--d:135ms" x="115.9" y="199.4" width="24.9" height="0.6" rx="3"/><text x="128.3" y="220" text-anchor="middle">03</text><rect class="bar" style="--d:180ms" x="152.5" y="197.3" width="24.9" height="2.7" rx="3"/><text x="165.0" y="220" text-anchor="middle">04</text><rect class="bar" style="--d:225ms" x="189.2" y="198.2" width="24.9" height="1.8" rx="3"/><text x="201.7" y="220" text-anchor="middle">05</text><rect class="bar" style="--d:270ms" x="225.9" y="188.3" width="24.9" height="11.7" rx="3"/><text x="238.3" y="220" text-anchor="middle">06</text><rect class="bar" style="--d:315ms" x="262.5" y="171.4" width="24.9" height="28.6" rx="3"/><text x="275.0" y="220" text-anchor="middle">07</text><rect class="bar" style="--d:360ms" x="299.2" y="46.7" width="24.9" height="153.3" rx="3"/><text x="311.7" y="220" text-anchor="middle">08</text><rect class="bar" style="--d:405ms" x="335.9" y="108.1" width="24.9" height="91.9" rx="3"/><text x="348.3" y="220" text-anchor="middle">09</text><rect class="bar" style="--d:450ms" x="372.5" y="91.6" width="24.9" height="108.4" rx="3"/><text x="385.0" y="220" text-anchor="middle">10</text><rect class="bar" style="--d:495ms" x="409.2" y="81.9" width="24.9" height="118.1" rx="3"/><text x="421.7" y="220" text-anchor="middle">11</text><rect class="bar" style="--d:540ms" x="445.9" y="107.8" width="24.9" height="92.2" rx="3"/><text x="458.3" y="220" text-anchor="middle">12</text><rect class="bar" style="--d:585ms" x="482.5" y="65.7" width="24.9" height="134.3" rx="3"/><text x="495.0" y="220" text-anchor="middle">13</text><rect class="bar" style="--d:630ms" x="519.2" y="47.0" width="24.9" height="153.0" rx="3"/><text x="531.7" y="220" text-anchor="middle">14</text><rect class="bar" style="--d:675ms" x="555.9" y="0.0" width="24.9" height="200.0" rx="3"/><text x="568.3" y="220" text-anchor="middle">15</text><rect class="bar" style="--d:720ms" x="592.5" y="43.7" width="24.9" height="156.3" rx="3"/><text x="605.0" y="220" text-anchor="middle">16</text><rect class="bar" style="--d:765ms" x="629.2" y="135.5" width="24.9" height="64.5" rx="3"/><text x="641.7" y="220" text-anchor="middle">17</text><rect class="bar" style="--d:810ms" x="665.9" y="159.9" width="24.9" height="40.1" rx="3"/><text x="678.3" y="220" text-anchor="middle">18</text><rect class="bar" style="--d:855ms" x="702.5" y="103.9" width="24.9" height="96.1" rx="3"/><text x="715.0" y="220" text-anchor="middle">19</text><rect class="bar" style="--d:900ms" x="739.2" y="86.4" width="24.9" height="113.6" rx="3"/><text x="751.7" y="220" text-anchor="middle">20</text><rect class="bar" style="--d:945ms" x="775.9" y="164.5" width="24.9" height="35.5" rx="3"/><text x="788.3" y="220" text-anchor="middle">21</text><rect class="bar" style="--d:990ms" x="812.5" y="195.2" width="24.9" height="4.8" rx="3"/><text x="825.0" y="220" text-anchor="middle">22</text><rect class="bar" style="--d:1035ms" x="849.2" y="199.1" width="24.9" height="0.9" rx="3"/><text x="861.7" y="220" text-anchor="middle">23</text></svg></section>
 <div class="grid"><div class="card stat reveal" style="--d:0ms"><h3>Busiest day</h3><p class="stat-value">89 scrobbles</p><p class="muted">13 Oct 2026</p></div><div class="card stat reveal" style="--d:80ms"><h3>Busiest month</h3><p class="stat-value">December</p><p class="muted">786 scrobbles</p></div><div class="card stat reveal" style="--d:160ms"><h3>Longest streak</h3><p class="stat-value">53 days</p><p class="muted">9 Nov 2026 → 31 Dec 2026</p></div><div class="card stat reveal" style="--d:240ms"><h3>Busiest weekday</h3><p class="stat-value">Monday</p></div><div class="card stat reveal" style="--d:320ms"><h3>One-hit wonders</h3><p class="stat-value">1,961</p><p class="muted">tracks you played exactly once</p></div><div class="card stat reveal" style="--d:400ms"><h3>Daily average</h3><p class="stat-value">17.5</p><p class="muted">scrobbles per day you listened</p></div><div class="card stat reveal" style="--d:480ms"><h3>All-year artists</h3><p class="stat-value">3</p><p class="muted">played in all 12 months: Mark Lanegan, Mogwai, Viagra Boys</p></div></div>
-<footer>Generated 31 Dec 2026 23:35 UTC · data: ListenBrainz (Last.fm import) · times shown in Europe/London · 1 Jan 2026 – 31 Dec 2026</footer>
+<footer>Generated 31 Dec 2026 23:37 UTC · data: ListenBrainz (Last.fm import) · times shown in Europe/London · 1 Jan 2026 – 31 Dec 2026</footer>
 </div>
+<div id="story" class="story" aria-hidden="true"><div class="segments"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="story-counter">1 / 12</div><button class="story-close" id="story-close" type="button" aria-label="Close story mode">×</button><button class="nav prev" type="button" aria-label="Previous slide"></button><button class="nav next" type="button" aria-label="Next slide"></button><section class="slide g1 active"><div class="content"><p class="kicker anim" style="--d:0ms">bcix3 · 2026</p><h2 class="anim" style="--d:120ms">2026 in music</h2><p class="big-stat anim" style="--d:240ms">5,341</p><p class="sub anim" style="--d:360ms">scrobbles · 609 artists · 2,849 tracks</p></div></section><section class="slide g2"><div class="content"><p class="kicker anim" style="--d:0ms">Your top artist</p><h2 class="anim" style="--d:120ms">Mark Lanegan</h2><p class="big-stat anim" style="--d:240ms">165</p><p class="sub anim" style="--d:360ms">plays · 3.1% of your 2026</p></div></section><section class="slide g3"><div class="content"><p class="kicker anim" style="--d:0ms">Your top track</p><h2 class="anim" style="--d:120ms">Wasted Lands</h2><p class="sub anim" style="--d:360ms">by Clutch · 36 plays</p></div></section><section class="slide g4"><div class="content"><p class="kicker anim" style="--d:0ms">Your top album</p><h2 class="anim" style="--d:120ms">The Bad Fire</h2><p class="sub anim" style="--d:360ms">by Mogwai · 67 plays</p></div></section><section class="slide g5"><div class="content"><p class="kicker anim" style="--d:0ms">On repeat</p><h2 class="anim" style="--d:120ms">Electioneering</h2><p class="sub anim" style="--d:360ms">by Radiohead · 11 plays in one day · 30 Mar 2026</p></div></section><section class="slide g6"><div class="content"><p class="kicker anim" style="--d:0ms">Your biggest month</p><h2 class="anim" style="--d:120ms">December</h2><p class="big-stat anim" style="--d:240ms">786</p><p class="sub anim" style="--d:360ms">scrobbles</p></div></section><section class="slide g1"><div class="content"><p class="kicker anim" style="--d:0ms">Busiest day</p><h2 class="anim" style="--d:120ms">13 Oct 2026</h2><p class="big-stat anim" style="--d:240ms">89</p><p class="sub anim" style="--d:360ms">scrobbles in one day</p></div></section><section class="slide g2"><div class="content"><p class="kicker anim" style="--d:0ms">Longest streak</p><h2 class="anim" style="--d:120ms">53 days</h2><p class="sub anim" style="--d:360ms">9 Nov 2026 → 31 Dec 2026</p></div></section><section class="slide g3"><div class="content"><p class="kicker anim" style="--d:0ms">Your listening clock</p><h2 class="anim" style="--d:120ms">Peak hour 15:00</h2><p class="sub anim" style="--d:360ms">your most played hour · Europe/London</p></div></section><section class="slide g4"><div class="content"><p class="kicker anim" style="--d:0ms">One-hit wonders</p><h2 class="anim" style="--d:120ms">1,961</h2><p class="sub anim" style="--d:360ms">tracks you played exactly once</p></div></section><section class="slide g5"><div class="content"><p class="kicker anim" style="--d:0ms">All-year artists</p><h2 class="anim" style="--d:120ms">Mark Lanegan, Mogwai, Viagra Boys</h2><p class="sub anim" style="--d:360ms">played in all 12 months</p></div></section><section class="slide g6"><div class="content"><p class="kicker anim" style="--d:0ms">That's a wrap</p><h2 class="anim" style="--d:120ms">See you in 2027</h2><p class="sub anim" style="--d:360ms">tap next to close</p></div></section><p class="story-hint">Tap the sides, use ← → keys, or swipe · Esc to close</p></div>
 
 <script>
 var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -196,6 +275,65 @@ window.addEventListener('scroll', function () {
   var max = doc.scrollHeight - doc.clientHeight;
   bar.style.width = (max > 0 ? (doc.scrollTop / max) * 100 : 0) + '%';
 }, { passive: true });
+</script>
+
+
+<script>
+(function () {
+  var overlay = document.getElementById('story');
+  if (!overlay) { return; }
+  var slides = Array.prototype.slice.call(overlay.querySelectorAll('.slide'));
+  var segments = Array.prototype.slice.call(overlay.querySelectorAll('.segments span'));
+  var counter = overlay.querySelector('.story-counter');
+  var index = 0;
+  function show(i) {
+    index = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function (slide, n) { slide.classList.toggle('active', n === index); });
+    segments.forEach(function (seg, n) {
+      seg.classList.toggle('active', n === index);
+      seg.classList.toggle('done', n < index);
+    });
+    counter.textContent = (index + 1) + ' / ' + slides.length;
+  }
+  function open() {
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    show(0);
+  }
+  function close() {
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+  function next() {
+    if (index >= slides.length - 1) { close(); } else { show(index + 1); }
+  }
+  function prev() { show(index - 1); }
+  document.querySelectorAll('.story-open').forEach(function (btn) {
+    btn.addEventListener('click', open);
+  });
+  document.getElementById('story-close').addEventListener('click', close);
+  overlay.querySelector('.nav.next').addEventListener('click', next);
+  overlay.querySelector('.nav.prev').addEventListener('click', prev);
+  document.addEventListener('keydown', function (event) {
+    if (!overlay.classList.contains('open')) { return; }
+    if (event.key === 'Escape') { close(); }
+    if (event.key === 'ArrowRight' || event.key === ' ') { event.preventDefault(); next(); }
+    if (event.key === 'ArrowLeft') { prev(); }
+  });
+  var touchX = null;
+  overlay.addEventListener('touchstart', function (event) {
+    touchX = event.changedTouches[0].clientX;
+  }, { passive: true });
+  overlay.addEventListener('touchend', function (event) {
+    if (touchX === null) { return; }
+    var dx = event.changedTouches[0].clientX - touchX;
+    if (dx < -50) { next(); }
+    if (dx > 50) { prev(); }
+    touchX = null;
+  }, { passive: true });
+})();
 </script>
 
 </body></html>

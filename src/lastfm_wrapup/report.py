@@ -121,6 +121,82 @@ svg rect.bar {
 .js .reveal:not(.visible) svg rect.bar { transform: scaleY(0); }
 footer { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 40px; }
 a { color: var(--accent); }
+.js-only { display: none !important; }
+.js .js-only { display: inline-block !important; }
+.story-button {
+  margin-top: 22px; padding: 12px 28px; font: inherit; font-weight: 700;
+  font-size: 1rem; color: #fff; border: 0; border-radius: 999px; cursor: pointer;
+  letter-spacing: .04em; background: linear-gradient(90deg, var(--g1), var(--g3));
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.story-button:hover { transform: scale(1.05); box-shadow: 0 8px 30px rgba(213, 16, 7, .4); }
+.story-fab {
+  position: fixed; bottom: 18px; right: 18px; z-index: 50;
+  width: 52px; height: 52px; border-radius: 50%; border: 0; cursor: pointer;
+  color: #fff; font-size: 1.1rem; background: linear-gradient(135deg, var(--g1), var(--g4));
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .5);
+}
+.story { position: fixed; inset: 0; z-index: 200; display: none; background: #000; }
+.story.open { display: block; }
+.slide {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; text-align: center;
+  padding: 80px 28px; opacity: 0; visibility: hidden; transform: translateX(60px);
+  transition: opacity .45s ease, transform .45s ease, visibility .45s;
+}
+.slide.active { opacity: 1; visibility: visible; transform: none; z-index: 2; }
+.slide .content { max-width: 780px; }
+.slide .kicker { color: rgba(255, 255, 255, .85); }
+.slide h2 {
+  color: #fff; font-size: clamp(2rem, 6vw, 4rem); text-transform: uppercase;
+  line-height: 1.05; margin: .2em 0; letter-spacing: -.02em;
+}
+.slide .big-stat {
+  color: #fff; font-size: clamp(3.5rem, 12vw, 7rem); font-weight: 700;
+  line-height: 1; margin: .05em 0;
+}
+.slide .sub { color: rgba(255, 255, 255, .85); font-size: 1.15rem; }
+.slide .anim { opacity: 0; }
+.slide.active .anim {
+  animation: slideUp .7s cubic-bezier(.22, 1, .36, 1) forwards;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(34px); }
+  to { opacity: 1; transform: none; }
+}
+.g1 { background: linear-gradient(160deg, #d51007, #7a1030 60%, #120608); }
+.g2 { background: linear-gradient(160deg, #ff7a18, #d51007 55%, #1a0605); }
+.g3 { background: linear-gradient(160deg, #ff2d78, #7a5cff 65%, #0d0616); }
+.g4 { background: linear-gradient(160deg, #7a5cff, #2b1a78 60%, #08061a); }
+.g5 { background: linear-gradient(160deg, #0f7a5c, #0d3b2e 60%, #04120d); }
+.g6 { background: linear-gradient(160deg, #b8860b, #7a1030 65%, #120608); }
+.segments {
+  position: absolute; top: 14px; left: 14px; right: 14px;
+  display: flex; gap: 6px; z-index: 5;
+}
+.segments span { flex: 1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .28); }
+.segments span.done { background: rgba(255, 255, 255, .65); }
+.segments span.active { background: #fff; }
+.story-close {
+  position: absolute; top: 26px; right: 16px; z-index: 6;
+  background: rgba(0, 0, 0, .35); color: #fff; border: 0; border-radius: 50%;
+  width: 38px; height: 38px; font-size: 1.2rem; cursor: pointer;
+}
+.story-counter {
+  position: absolute; top: 30px; left: 18px; z-index: 6;
+  color: rgba(255, 255, 255, .85); font-size: .85rem; letter-spacing: .1em;
+}
+.nav {
+  position: absolute; top: 0; bottom: 0; width: 32%;
+  background: transparent; border: 0; cursor: pointer; z-index: 4;
+}
+.nav.prev { left: 0; }
+.nav.next { right: 0; }
+.story-hint {
+  position: absolute; bottom: 22px; left: 0; right: 0; text-align: center;
+  color: rgba(255, 255, 255, .6); font-size: .8rem; z-index: 5;
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
@@ -128,6 +204,7 @@ a { color: var(--accent); }
   .js .reveal:not(.visible) .row { opacity: 1; transform: none; }
   .js .reveal:not(.visible) .fill { width: var(--w); }
   .js .reveal:not(.visible) svg rect.bar { transform: none; }
+  .slide .anim { opacity: 1; }
 }
 """
 
@@ -175,6 +252,66 @@ window.addEventListener('scroll', function () {
   var max = doc.scrollHeight - doc.clientHeight;
   bar.style.width = (max > 0 ? (doc.scrollTop / max) * 100 : 0) + '%';
 }, { passive: true });
+</script>
+"""
+
+STORY_SCRIPT = """
+<script>
+(function () {
+  var overlay = document.getElementById('story');
+  if (!overlay) { return; }
+  var slides = Array.prototype.slice.call(overlay.querySelectorAll('.slide'));
+  var segments = Array.prototype.slice.call(overlay.querySelectorAll('.segments span'));
+  var counter = overlay.querySelector('.story-counter');
+  var index = 0;
+  function show(i) {
+    index = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function (slide, n) { slide.classList.toggle('active', n === index); });
+    segments.forEach(function (seg, n) {
+      seg.classList.toggle('active', n === index);
+      seg.classList.toggle('done', n < index);
+    });
+    counter.textContent = (index + 1) + ' / ' + slides.length;
+  }
+  function open() {
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    show(0);
+  }
+  function close() {
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+  function next() {
+    if (index >= slides.length - 1) { close(); } else { show(index + 1); }
+  }
+  function prev() { show(index - 1); }
+  document.querySelectorAll('.story-open').forEach(function (btn) {
+    btn.addEventListener('click', open);
+  });
+  document.getElementById('story-close').addEventListener('click', close);
+  overlay.querySelector('.nav.next').addEventListener('click', next);
+  overlay.querySelector('.nav.prev').addEventListener('click', prev);
+  document.addEventListener('keydown', function (event) {
+    if (!overlay.classList.contains('open')) { return; }
+    if (event.key === 'Escape') { close(); }
+    if (event.key === 'ArrowRight' || event.key === ' ') { event.preventDefault(); next(); }
+    if (event.key === 'ArrowLeft') { prev(); }
+  });
+  var touchX = null;
+  overlay.addEventListener('touchstart', function (event) {
+    touchX = event.changedTouches[0].clientX;
+  }, { passive: true });
+  overlay.addEventListener('touchend', function (event) {
+    if (touchX === null) { return; }
+    var dx = event.changedTouches[0].clientX - touchX;
+    if (dx < -50) { next(); }
+    if (dx > 50) { prev(); }
+    touchX = null;
+  }, { passive: true });
+})();
 </script>
 """
 
@@ -254,6 +391,120 @@ def _stat_card(title, value, sub="", delay=0):
     )
 
 
+def _story_overlay(stats, user, year, tz_name):
+    total = stats["total"]
+    slides = []
+
+    def add(kicker, title, big, sub):
+        slides.append({"kicker": kicker, "title": title, "big": big, "sub": sub})
+
+    add(
+        f"{_esc(user)} · {year}",
+        f"{year} in music",
+        f"{total:,}",
+        f'scrobbles · {stats["artists_count"]:,} artists · '
+        f'{stats["tracks_count"]:,} tracks',
+    )
+    top = stats["top_artists"][0]
+    share = round(100 * top["count"] / total, 1)
+    add(
+        "Your top artist",
+        _esc(top["name"]),
+        f'{top["count"]:,}',
+        f"plays · {share}% of your {year}",
+    )
+    track = stats["top_tracks"][0]
+    add(
+        "Your top track",
+        _esc(track["name"]),
+        "",
+        f'by {_esc(track["artist"])} · {track["count"]:,} plays',
+    )
+    if stats["top_albums"]:
+        album = stats["top_albums"][0]
+        add(
+            "Your top album",
+            _esc(album["name"]),
+            "",
+            f'by {_esc(album["artist"])} · {album["count"]:,} plays',
+        )
+    repeat = stats["on_repeat"]
+    if repeat:
+        add(
+            "On repeat",
+            _esc(repeat["name"]),
+            "",
+            f'by {_esc(repeat["artist"])} · {repeat["count"]} plays in one day · '
+            f'{_esc(repeat["date"])}',
+        )
+    if stats["busiest_month"]:
+        month = stats["busiest_month"]
+        add("Your biggest month", _esc(month["label"]), f'{month["count"]:,}', "scrobbles")
+    if stats["busiest_day"]:
+        day = stats["busiest_day"]
+        add("Busiest day", _esc(day["date"]), f'{day["count"]:,}', "scrobbles in one day")
+    if stats["longest_streak"]:
+        streak = stats["longest_streak"]
+        add(
+            "Longest streak",
+            f'{streak["days"]} days',
+            "",
+            f'{_esc(streak["start"])} → {_esc(streak["end"])}',
+        )
+    peak = max(stats["hours"], key=lambda h: h["count"])
+    add(
+        "Your listening clock",
+        f'Peak hour {peak["label"]}:00',
+        "",
+        f"your most played hour · {_esc(tz_name)}",
+    )
+    add(
+        "One-hit wonders",
+        f'{stats["one_hit_wonders"]:,}',
+        "",
+        "tracks you played exactly once",
+    )
+    if stats["all_year_artists"]:
+        add(
+            "All-year artists",
+            _esc(", ".join(stats["all_year_artists"])),
+            "",
+            "played in all 12 months",
+        )
+    add("That's a wrap", f"See you in {year + 1}", "", "tap next to close")
+
+    parts = [
+        '<div id="story" class="story" aria-hidden="true">',
+        '<div class="segments">' + "".join("<span></span>" for _ in slides) + "</div>",
+        f'<div class="story-counter">1 / {len(slides)}</div>',
+        '<button class="story-close" id="story-close" type="button" '
+        'aria-label="Close story mode">×</button>',
+        '<button class="nav prev" type="button" aria-label="Previous slide"></button>',
+        '<button class="nav next" type="button" aria-label="Next slide"></button>',
+    ]
+    for i, slide in enumerate(slides):
+        active = " active" if i == 0 else ""
+        big = (
+            f'<p class="big-stat anim" style="--d:240ms">{slide["big"]}</p>'
+            if slide["big"]
+            else ""
+        )
+        parts.append(
+            f'<section class="slide g{i % 6 + 1}{active}">'
+            '<div class="content">'
+            f'<p class="kicker anim" style="--d:0ms">{slide["kicker"]}</p>'
+            f'<h2 class="anim" style="--d:120ms">{slide["title"]}</h2>'
+            f"{big}"
+            f'<p class="sub anim" style="--d:360ms">{slide["sub"]}</p>'
+            "</div></section>"
+        )
+    parts.append(
+        '<p class="story-hint">Tap the sides, use ← → keys, or swipe · Esc to close</p>'
+    )
+    parts.append("</div>")
+    return "".join(parts)
+
+
 def build_html(stats, user, year, tz_name):
     total = stats["total"]
     generated = datetime.now(timezone.utc).strftime("%d %b %Y %H:%M UTC")
@@ -290,8 +541,15 @@ def build_html(stats, user, year, tz_name):
             '<div class="eq" aria-hidden="true">'
             "<span></span><span></span><span></span><span></span><span></span>"
             "</div>"
+            '<button class="story-open story-button js-only" type="button">'
+            "▶ Story mode</button>"
         )
     parts.append("</div></header>")
+    if total:
+        parts.append(
+            '<button class="story-open story-fab js-only" type="button" '
+            'aria-label="Open story mode">▶</button>'
+        )
 
     if total:
         top_artist = stats["top_artists"][0]
@@ -381,6 +639,9 @@ def build_html(stats, user, year, tz_name):
         "</footer>"
     )
     parts.append("</div>")
+    if total:
+        parts.append(_story_overlay(stats, user, year, tz_name))
     parts.append(BODY_SCRIPT)
+    parts.append(STORY_SCRIPT)
     parts.append("</body></html>")
     return "\n".join(parts)

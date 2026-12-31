@@ -35,6 +35,11 @@ def test_report_contains_key_sections():
     assert 'class="countup"' in html
     assert 'id="progress"' in html
     assert "IntersectionObserver" in html
+    assert 'id="story"' in html
+    assert "Story mode" in html
+    assert 'class="slide g1 active"' in html
+    assert "Your top artist" in html
+    assert "That's a wrap" in html
 
 
 def test_report_escapes_user_data():

@@ -7,6 +7,12 @@ count-up totals, scroll-triggered reveals, staggered bars and growing charts,
 and a scroll progress bar. All animation is CSS + vanilla JS inline in the
 file, works offline, and respects `prefers-reduced-motion`.
 
+A **story mode** button (in the hero, plus a floating ▶ button) opens a
+full-screen Wrapped-style slide deck: one stat per slide, per-slide gradient
+backgrounds, segmented progress bar, and staggered text animations. Navigate
+with tap zones, arrow keys / space, or touch swipe; Esc or the × button closes
+it, and the last slide exits back to the full report.
+
 ## Where the data comes from
 
 Last.fm now requires a paid Pro subscription for API read access, so this
