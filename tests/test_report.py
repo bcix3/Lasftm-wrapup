@@ -100,3 +100,23 @@ def test_story_slides_include_artwork():
     assert "slide-art round" in story
     assert "slide-art square" in story
     assert "slide-avatars" in story
+
+
+def test_artwork_overrides_win_in_dashboard_and_story():
+    scrobbles = [
+        Scrobble(ts(2026, 1, 1, 10), "A", "T", "Al", release_mbid="rel-1"),
+    ]
+    overrides = {
+        "track:A::T": "https://img/override.jpg",
+        "artist:A": "https://img/artist-override.jpg",
+    }
+    html = build_html(
+        make_stats(scrobbles), user="bcix3", year=2026, tz_name="UTC",
+        artist_images={"A": "https://img/a.jpg"}, overrides=overrides,
+    )
+
+    assert "https://img/override.jpg" in html
+    assert "https://img/artist-override.jpg" in html
+    story = html[html.index('id="story"'):]
+    assert "https://img/override.jpg" in story
+    assert "https://img/artist-override.jpg" in story

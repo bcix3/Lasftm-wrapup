@@ -1,6 +1,17 @@
 import requests
 
-from lastfm_wrapup.artwork import album_art_url, fetch_artist_images
+from lastfm_wrapup.artwork import (
+    album_art_url,
+    fetch_artist_images,
+    load_overrides,
+)
+
+
+def test_load_overrides_missing_and_present(tmp_path):
+    assert load_overrides(tmp_path / "nope.json") == {}
+    path = tmp_path / "overrides.json"
+    path.write_text('{"artist:X": "https://img/x.jpg"}')
+    assert load_overrides(path) == {"artist:X": "https://img/x.jpg"}
 
 
 def test_album_art_url():

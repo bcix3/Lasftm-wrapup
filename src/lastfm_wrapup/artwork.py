@@ -9,6 +9,13 @@ DEEZER_SEARCH = "https://api.deezer.com/search/artist"
 CAA_ROOT = "https://coverartarchive.org/release"
 
 
+def load_overrides(path):
+    path = Path(path)
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text())
+
+
 def album_art_url(release_mbid, size=250):
     if not release_mbid:
         return None

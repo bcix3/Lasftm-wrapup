@@ -383,13 +383,20 @@ def _esc(value):
     return html.escape(str(value))
 
 
-def _art(item, kind, artist_images):
+def _override_key(kind, item):
+    if kind == "artist":
+        return f"artist:{item['name']}"
+    return f"{kind}:{item.get('artist', '')}::{item['name']}"
+
+
+def _art(item, kind, artist_images, overrides=None):
     if kind == "artist":
         url = (artist_images or {}).get(item["name"])
         shape = "round"
     else:
         url = album_art_url(item.get("release_mbid"))
         shape = "square"
+    url = (overrides or {}).get(_override_key(kind, item)) or url
     initial = _esc((item["name"] or "?")[0].upper())
     image = (
         f'<img class="art" src="{_esc(url)}" alt="" loading="lazy" '
@@ -403,7 +410,7 @@ def _art(item, kind, artist_images):
     )
 
 
-def _bar_rows(items, kind="artist", artist_images=None):
+def _bar_rows(items, kind="artist", artist_images=None, overrides=None):
     if not items:
         return '<p class="muted">No data.</p>'
     top = items[0]["count"] or 1
@@ -416,7 +423,7 @@ def _bar_rows(items, kind="artist", artist_images=None):
         rows.append(
             f'<div class="row" style="--d:{index * 70}ms">'
             f'<div class="label"><span class="name">'
-            f'{_art(item, kind, artist_images)}'
+            f'{_art(item, kind, artist_images, overrides)}'
             f'<span class="rank">{index}</span>'
             f'<span class="text">{name}</span></span>'
             f'<span class="count">{item["count"]:,}</span></div>'
@@ -506,10 +513,10 @@ def _slide_art(url, shape, name):
     )
 
 
-def _slide_avatars(names, artist_images):
+def _slide_avatars(names, artist_images, overrides=None):
     parts = ['<div class="slide-avatars anim" style="--d:0ms">']
     for i, name in enumerate(names):
-        url = (artist_images or {}).get(name)
+        url = (overrides or {}).get(f"artist:{name}") or (artist_images or {}).get(name)
         initial = _esc((name or "?")[0].upper())
         image = (
             f'<img src="{_esc(url)}" alt="" onerror="this.remove()">'
@@ -524,7 +531,7 @@ def _slide_avatars(names, artist_images):
     return "".join(parts)
 
 
-def _story_overlay(stats, user, year, tz_name, artist_images=None):
+def _story_overlay(stats, user, year, tz_name, artist_images=None, overrides=None):
     total = stats["total"]
     slides = []
 
@@ -547,7 +554,12 @@ def _story_overlay(stats, user, year, tz_name, artist_images=None):
         _esc(top["name"]),
         f'{top["count"]:,}',
         f"plays · {share}% of your {year}",
-        art=_slide_art((artist_images or {}).get(top["name"]), "round", top["name"]),
+        art=_slide_art(
+            (overrides or {}).get(_override_key("artist", top))
+            or (artist_images or {}).get(top["name"]),
+            "round",
+            top["name"],
+        ),
     )
     track = stats["top_tracks"][0]
     add(
@@ -555,7 +567,12 @@ def _story_overlay(stats, user, year, tz_name, artist_images=None):
         _esc(track["name"]),
         "",
         f'by {_esc(track["artist"])} · {track["count"]:,} plays',
-        art=_slide_art(album_art_url(track.get("release_mbid")), "square", track["name"]),
+        art=_slide_art(
+            (overrides or {}).get(_override_key("track", track))
+            or album_art_url(track.get("release_mbid")),
+            "square",
+            track["name"],
+        ),
     )
     if stats["top_albums"]:
         album = stats["top_albums"][0]
@@ -564,7 +581,12 @@ def _story_overlay(stats, user, year, tz_name, artist_images=None):
             _esc(album["name"]),
             "",
             f'by {_esc(album["artist"])} · {album["count"]:,} plays',
-            art=_slide_art(album_art_url(album.get("release_mbid")), "square", album["name"]),
+            art=_slide_art(
+                (overrides or {}).get(_override_key("album", album))
+                or album_art_url(album.get("release_mbid")),
+                "square",
+                album["name"],
+            ),
         )
     repeat = stats["on_repeat"]
     if repeat:
@@ -575,7 +597,10 @@ def _story_overlay(stats, user, year, tz_name, artist_images=None):
             f'by {_esc(repeat["artist"])} · {repeat["count"]} plays in one day · '
             f'{_esc(repeat["date"])}',
             art=_slide_art(
-                album_art_url(repeat.get("release_mbid")), "square", repeat["name"]
+                (overrides or {}).get(_override_key("track", repeat))
+                or album_art_url(repeat.get("release_mbid")),
+                "square",
+                repeat["name"],
             ),
         )
     if stats["busiest_month"]:
@@ -611,7 +636,7 @@ def _story_overlay(stats, user, year, tz_name, artist_images=None):
             _esc(", ".join(stats["all_year_artists"])),
             "",
             "played in all 12 months",
-            art=_slide_avatars(stats["all_year_artists"], artist_images),
+            art=_slide_avatars(stats["all_year_artists"], artist_images, overrides),
         )
     add("That's a wrap", f"See you in {year + 1}", "", "tap next to close")
 
@@ -649,7 +674,7 @@ def _story_overlay(stats, user, year, tz_name, artist_images=None):
     return "".join(parts)
 
 
-def build_html(stats, user, year, tz_name, artist_images=None):
+def build_html(stats, user, year, tz_name, artist_images=None, overrides=None):
     total = stats["total"]
     generated = datetime.now(timezone.utc).strftime("%d %b %Y %H:%M UTC")
     parts = [
@@ -729,13 +754,18 @@ def build_html(stats, user, year, tz_name, artist_images=None):
         parts.append('<div class="dash">')
         parts.append(_section(
             3, "Top artists",
-            _bar_rows(stats["top_artists"], "artist", artist_images), span="span-4",
+            _bar_rows(stats["top_artists"], "artist", artist_images, overrides),
+            span="span-4",
         ))
         parts.append(_section(
-            4, "Top tracks", _bar_rows(stats["top_tracks"], "track"), span="span-4",
+            4, "Top tracks",
+            _bar_rows(stats["top_tracks"], "track", overrides=overrides),
+            span="span-4",
         ))
         parts.append(_section(
-            5, "Top albums", _bar_rows(stats["top_albums"], "album"), span="span-4",
+            5, "Top albums",
+            _bar_rows(stats["top_albums"], "album", overrides=overrides),
+            span="span-4",
         ))
         parts.append("</div>")
 
@@ -785,7 +815,7 @@ def build_html(stats, user, year, tz_name, artist_images=None):
     )
     parts.append("</div>")
     if total:
-        parts.append(_story_overlay(stats, user, year, tz_name, artist_images))
+        parts.append(_story_overlay(stats, user, year, tz_name, artist_images, overrides))
     parts.append(BODY_SCRIPT)
     parts.append(STORY_SCRIPT)
     parts.append("</body></html>")

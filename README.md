@@ -29,6 +29,11 @@ collapsing to a single column on narrow screens.
   are cached in `data/artwork-cache.json`.
 - Images are hotlinked with lazy loading and letter-placeholder fallbacks if a
   URL fails. Use `--no-images` to skip the artist photo lookup entirely.
+- **Manual overrides**: `artwork-overrides.json` (repo root, tracked) maps keys
+  to image URLs — `artist:Name`, `album:Artist::Album`, `track:Artist::Track`.
+  Overrides win over Deezer and Cover Art Archive in both the dashboard and
+  story mode; the included Clutch entry is an example. Point `--overrides` at
+  a different file if you keep several.
 
 ## Where the data comes from
 
@@ -64,6 +69,7 @@ Options:
 | `--refresh` | off | Re-fetch even if the cache exists |
 | `--delay` | `1.0` | Seconds between API pages (be polite) |
 | `--no-images` | off | Skip the artist photo lookup |
+| `--overrides` | `artwork-overrides.json` | JSON file of manual artwork URL overrides |
 
 The fetched scrobbles are cached in `data/` so repeated runs are instant and
 you don't hammer the API. `data/` is gitignored because it holds your raw

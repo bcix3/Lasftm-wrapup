@@ -2,7 +2,7 @@ import argparse
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .artwork import fetch_artist_images
+from .artwork import fetch_artist_images, load_overrides
 from .fetcher import fetch_listens, load_cache, save_cache
 from .report import build_html
 from .stats import compute_stats
@@ -25,6 +25,11 @@ def main(argv=None):
     parser.add_argument("--delay", type=float, default=1.0, help="seconds between API pages")
     parser.add_argument(
         "--no-images", action="store_true", help="skip artist image lookup"
+    )
+    parser.add_argument(
+        "--overrides",
+        default="artwork-overrides.json",
+        help="JSON file of artwork URL overrides",
     )
     args = parser.parse_args(argv)
 
@@ -55,12 +60,14 @@ def main(argv=None):
         found = sum(1 for url in artist_images.values() if url)
         print(f"Artist images: {found}/{len(names)} found")
 
+    overrides = load_overrides(args.overrides)
     html = build_html(
         stats,
         user=args.user,
         year=args.year,
         tz_name=args.tz,
         artist_images=artist_images,
+        overrides=overrides,
     )
     Path(args.out).write_text(html)
     print(f"Wrote {args.out}")
