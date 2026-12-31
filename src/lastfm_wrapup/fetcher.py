@@ -16,6 +16,7 @@ class Scrobble:
     artist: str
     track: str
     album: str = ""
+    release_mbid: str = ""
 
 
 def default_transport(url, params):
@@ -42,11 +43,20 @@ def default_transport(url, params):
 
 def _parse_listen(raw):
     meta = raw.get("track_metadata", {})
+    mapping = meta.get("mbid_mapping", {})
+    additional = meta.get("additional_info", {})
+    release_mbid = (
+        mapping.get("caa_release_mbid")
+        or mapping.get("release_mbid")
+        or additional.get("lastfm_release_mbid")
+        or ""
+    )
     return Scrobble(
         listened_at=int(raw["listened_at"]),
         artist=meta.get("artist_name", ""),
         track=meta.get("track_name", ""),
         album=meta.get("release_name") or "",
+        release_mbid=release_mbid,
     )
 
 

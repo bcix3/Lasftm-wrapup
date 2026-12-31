@@ -19,6 +19,18 @@ def compute_stats(scrobbles, tz_name="UTC", year=2026, top_n=10):
         (s.artist, s.album) for s in scrobbles if s.album
     )
 
+    track_releases = defaultdict(Counter)
+    album_releases = defaultdict(Counter)
+    for s in scrobbles:
+        if not s.release_mbid:
+            continue
+        track_releases[(s.artist, s.track)][s.release_mbid] += 1
+        if s.album:
+            album_releases[(s.artist, s.album)][s.release_mbid] += 1
+
+    def representative(releases):
+        return releases.most_common(1)[0][0] if releases else ""
+
     monthly = Counter((dt.year, dt.month) for dt in local)
     hourly = Counter(dt.hour for dt in local)
     daily = Counter(dt.date() for dt in local)
@@ -117,11 +129,21 @@ def compute_stats(scrobbles, tz_name="UTC", year=2026, top_n=10):
             for name, count in artists.most_common(top_n)
         ],
         "top_tracks": [
-            {"name": track, "artist": artist, "count": count}
+            {
+                "name": track,
+                "artist": artist,
+                "count": count,
+                "release_mbid": representative(track_releases[(artist, track)]),
+            }
             for (artist, track), count in tracks.most_common(top_n)
         ],
         "top_albums": [
-            {"name": album, "artist": artist, "count": count}
+            {
+                "name": album,
+                "artist": artist,
+                "count": count,
+                "release_mbid": representative(album_releases[(artist, album)]),
+            }
             for (artist, album), count in albums.most_common(top_n)
         ],
         "months": months,

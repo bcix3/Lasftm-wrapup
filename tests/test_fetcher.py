@@ -70,3 +70,31 @@ def test_missing_album_becomes_empty_string():
     result = fetch_listens("u", 0, 10, delay=0, transport=transport)
 
     assert result[0].album == ""
+
+
+def test_release_mbid_prefers_caa_then_release_then_lastfm():
+    def transport_for(meta):
+        def transport(url, params):
+            return {
+                "payload": {
+                    "listens": [{"listened_at": 10, "track_metadata": meta}]
+                }
+            }
+
+        return transport
+
+    base = {"artist_name": "A", "track_name": "T", "release_name": "Al"}
+    result = fetch_listens("u", 0, 10, delay=0, transport=transport_for(
+        {**base, "mbid_mapping": {"caa_release_mbid": "caa", "release_mbid": "rel"}}
+    ))
+    assert result[0].release_mbid == "caa"
+    result = fetch_listens("u", 0, 10, delay=0, transport=transport_for(
+        {**base, "mbid_mapping": {"release_mbid": "rel"}}
+    ))
+    assert result[0].release_mbid == "rel"
+    result = fetch_listens("u", 0, 10, delay=0, transport=transport_for(
+        {**base, "additional_info": {"lastfm_release_mbid": "lfm"}}
+    ))
+    assert result[0].release_mbid == "lfm"
+    result = fetch_listens("u", 0, 10, delay=0, transport=transport_for(base))
+    assert result[0].release_mbid == ""

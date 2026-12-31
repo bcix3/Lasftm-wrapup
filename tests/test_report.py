@@ -56,3 +56,26 @@ def test_report_handles_empty_stats():
     html = build_html(make_stats([]), user="bcix3", year=2026, tz_name="UTC")
 
     assert "No listens found" in html
+
+
+def test_report_includes_artwork_and_dashboard():
+    scrobbles = [
+        Scrobble(
+            ts(2026, 1, 1, 10), "Mudhoney", "Good Enough", "Every Good Boy",
+            release_mbid="rel-1",
+        ),
+        Scrobble(
+            ts(2026, 1, 1, 11), "Mudhoney", "Good Enough", "Every Good Boy",
+            release_mbid="rel-1",
+        ),
+    ]
+    html = build_html(
+        make_stats(scrobbles), user="bcix3", year=2026, tz_name="UTC",
+        artist_images={"Mudhoney": "https://img/artist.jpg"},
+    )
+
+    assert "https://img/artist.jpg" in html
+    assert "https://coverartarchive.org/release/rel-1/front-250" in html
+    assert 'class="dash"' in html
+    assert 'class="kpis"' in html
+    assert "onerror=" in html

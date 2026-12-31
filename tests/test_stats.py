@@ -76,3 +76,15 @@ def test_empty_input():
     assert stats["top_artists"] == []
     assert stats["busiest_day"] is None
     assert stats["on_repeat"] is None
+
+
+def test_top_lists_include_representative_release_mbid():
+    scrobbles = [
+        Scrobble(ts(2026, 1, 1, 10), "A", "T", "Al", release_mbid="m1"),
+        Scrobble(ts(2026, 1, 2, 10), "A", "T", "Al", release_mbid="m1"),
+        Scrobble(ts(2026, 1, 3, 10), "A", "T", "Al", release_mbid="m2"),
+    ]
+    stats = compute_stats(scrobbles, tz_name="UTC", year=2026)
+
+    assert stats["top_tracks"][0]["release_mbid"] == "m1"
+    assert stats["top_albums"][0]["release_mbid"] == "m1"

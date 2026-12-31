@@ -13,6 +13,20 @@ backgrounds, segmented progress bar, and staggered text animations. Navigate
 with tap zones, arrow keys / space, or touch swipe; Esc or the × button closes
 it, and the last slide exits back to the full report.
 
+The main page is a responsive **dashboard**: KPI tiles up top, charts side by
+side, and artwork-rich top lists (round artist photos, square album covers),
+collapsing to a single column on narrow screens.
+
+## Artwork
+
+- **Album/track covers** come from the [Cover Art Archive](https://coverartarchive.org/),
+  using the release MBIDs already present in your ListenBrainz data — no extra
+  lookups needed.
+- **Artist photos** come from Deezer's open search API (no key required) and
+  are cached in `data/artwork-cache.json`.
+- Images are hotlinked with lazy loading and letter-placeholder fallbacks if a
+  URL fails. Use `--no-images` to skip the artist photo lookup entirely.
+
 ## Where the data comes from
 
 Last.fm now requires a paid Pro subscription for API read access, so this
@@ -46,6 +60,7 @@ Options:
 | `--cache` | `data/listens-<year>.json` | Local cache of fetched scrobbles |
 | `--refresh` | off | Re-fetch even if the cache exists |
 | `--delay` | `1.0` | Seconds between API pages (be polite) |
+| `--no-images` | off | Skip the artist photo lookup |
 
 The fetched scrobbles are cached in `data/` so repeated runs are instant and
 you don't hammer the API. `data/` is gitignored because it holds your raw
@@ -63,6 +78,8 @@ committed to share the report.
 
 - `src/lastfm_wrapup/fetcher.py` — ListenBrainz API client (backwards
   pagination over a bounded time range, deduplication, JSON cache)
+- `src/lastfm_wrapup/artwork.py` — Cover Art Archive URLs and Deezer artist
+  photo lookup with caching
 - `src/lastfm_wrapup/stats.py` — all report statistics
 - `src/lastfm_wrapup/report.py` — self-contained HTML/SVG generator
 - `src/lastfm_wrapup/__main__.py` — CLI entry point

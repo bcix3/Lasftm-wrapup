@@ -1,6 +1,8 @@
 import html
 from datetime import datetime, timezone
 
+from .artwork import album_art_url
+
 CSS = """
 :root {
   --bg: #0d0d0d; --card: #181818; --border: #2a2a2a;
@@ -83,7 +85,21 @@ h1 {
   transition-delay: var(--d, 0ms);
 }
 .row .label { display: flex; justify-content: space-between; gap: 12px; font-size: .95rem; }
-.row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .name { display: flex; align-items: center; min-width: 0; }
+.row .text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.art-wrap {
+  position: relative; display: inline-block; width: 36px; height: 36px;
+  flex: none; margin-right: 10px; background: #242424; overflow: hidden;
+  vertical-align: middle;
+}
+.art-wrap.round { border-radius: 50%; }
+.art-wrap.square { border-radius: 8px; }
+.art-ph {
+  position: absolute; inset: 0; display: flex; align-items: center;
+  justify-content: center; color: var(--muted); font-weight: 700;
+  background: linear-gradient(135deg, #2c2c2c, #1a1a1a);
+}
+.art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .row .rank { color: var(--accent); font-weight: 700; margin-right: 10px; }
 .row .by { color: var(--muted); }
 .row .count { color: var(--muted); white-space: nowrap; }
@@ -121,6 +137,27 @@ svg rect.bar {
 .js .reveal:not(.visible) svg rect.bar { transform: scaleY(0); }
 footer { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 40px; }
 a { color: var(--accent); }
+.dash { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; margin: 16px 0; }
+.dash .card { margin: 0; }
+.dash .card h2 { font-size: 1.05rem; }
+.span-4 { grid-column: span 4; }
+.span-5 { grid-column: span 5; }
+.span-6 { grid-column: span 6; }
+.span-7 { grid-column: span 7; }
+.span-12 { grid-column: span 12; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin: 16px 0; }
+.kpi {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 16px; text-align: center;
+}
+.kpi-value { font-size: 1.7rem; font-weight: 700; margin: 0; }
+.kpi-label {
+  margin: 4px 0 0; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .12em; color: var(--muted);
+}
+@media (max-width: 800px) {
+  .span-4, .span-5, .span-6, .span-7 { grid-column: span 12; }
+}
 .js-only { display: none !important; }
 .js .js-only { display: inline-block !important; }
 .story-button {
@@ -320,7 +357,27 @@ def _esc(value):
     return html.escape(str(value))
 
 
-def _bar_rows(items):
+def _art(item, kind, artist_images):
+    if kind == "artist":
+        url = (artist_images or {}).get(item["name"])
+        shape = "round"
+    else:
+        url = album_art_url(item.get("release_mbid"))
+        shape = "square"
+    initial = _esc((item["name"] or "?")[0].upper())
+    image = (
+        f'<img class="art" src="{_esc(url)}" alt="" loading="lazy" '
+        'onerror="this.remove()">'
+        if url
+        else ""
+    )
+    return (
+        f'<span class="art-wrap {shape}">'
+        f'<span class="art-ph">{initial}</span>{image}</span>'
+    )
+
+
+def _bar_rows(items, kind="artist", artist_images=None):
     if not items:
         return '<p class="muted">No data.</p>'
     top = items[0]["count"] or 1
@@ -332,7 +389,10 @@ def _bar_rows(items):
         pct = item["count"] / top * 100
         rows.append(
             f'<div class="row" style="--d:{index * 70}ms">'
-            f'<div class="label"><span class="name"><span class="rank">{index}</span>{name}</span>'
+            f'<div class="label"><span class="name">'
+            f'{_art(item, kind, artist_images)}'
+            f'<span class="rank">{index}</span>'
+            f'<span class="text">{name}</span></span>'
             f'<span class="count">{item["count"]:,}</span></div>'
             f'<div class="track"><div class="fill" style="--w:{pct:.1f}%"></div></div>'
             "</div>"
@@ -372,13 +432,31 @@ def _column_chart(points, show_values=False, height=200, width=880):
     return "".join(parts)
 
 
-def _section(number, title, body):
+def _section(number, title, body, span="span-12"):
     return (
-        '<section class="card reveal">'
+        f'<section class="card reveal {span}">'
         f'<p class="kicker">{number:02d}</p>'
         f"<h2>{title}</h2>"
         f"{body}</section>"
     )
+
+
+def _kpis(stats):
+    items = [
+        ("Artists", f'{stats["artists_count"]:,}'),
+        ("Tracks", f'{stats["tracks_count"]:,}'),
+        ("Albums", f'{stats["albums_count"]:,}'),
+        ("Days listened", f'{stats["days_listened"]:,}'),
+        ("Daily average", f'{stats["avg_per_active_day"]:,}'),
+        ("One-hit wonders", f'{stats["one_hit_wonders"]:,}'),
+    ]
+    tiles = "".join(
+        f'<div class="kpi reveal" style="--d:{i * 60}ms">'
+        f'<p class="kpi-value">{_esc(value)}</p>'
+        f'<p class="kpi-label">{_esc(label)}</p></div>'
+        for i, (label, value) in enumerate(items)
+    )
+    return f'<div class="kpis">{tiles}</div>'
 
 
 def _stat_card(title, value, sub="", delay=0):
@@ -505,7 +583,7 @@ def _story_overlay(stats, user, year, tz_name):
     return "".join(parts)
 
 
-def build_html(stats, user, year, tz_name):
+def build_html(stats, user, year, tz_name, artist_images=None):
     total = stats["total"]
     generated = datetime.now(timezone.utc).strftime("%d %b %Y %H:%M UTC")
     parts = [
@@ -535,9 +613,6 @@ def build_html(stats, user, year, tz_name):
         parts.append(
             f'<p class="big"><span class="countup" data-target="{total}">{total:,}</span></p>'
             '<p class="muted">scrobbles</p>'
-            f'<p class="muted">{stats["artists_count"]:,} artists · '
-            f'{stats["tracks_count"]:,} tracks · '
-            f'listened on {stats["days_listened"]} days</p>'
             '<div class="eq" aria-hidden="true">'
             "<span></span><span></span><span></span><span></span><span></span>"
             "</div>"
@@ -552,35 +627,51 @@ def build_html(stats, user, year, tz_name):
         )
 
     if total:
+        parts.append(_kpis(stats))
         top_artist = stats["top_artists"][0]
         share = round(100 * top_artist["count"] / total, 1)
+        repeat = stats["on_repeat"]
+        parts.append('<div class="dash">')
         parts.append(
-            '<section class="card narrative reveal">'
+            f'<section class="card narrative reveal {"span-6" if repeat else "span-12"}">'
             f'Your top artist was <strong>{_esc(top_artist["name"])}</strong>.'
             f'<span class="sub">{top_artist["count"]:,} plays · '
             f"{share}% of your {year}</span></section>"
         )
-        repeat = stats["on_repeat"]
         if repeat:
             parts.append(
-                '<section class="card narrative reveal">'
+                '<section class="card narrative reveal span-6">'
                 f'On repeat: <strong>{_esc(repeat["name"])}</strong> '
                 f'by {_esc(repeat["artist"])}.'
                 f'<span class="sub">{repeat["count"]} plays in one day · '
                 f'{_esc(repeat["date"])}</span></section>'
             )
+        parts.append("</div>")
 
-        parts.append(_section(1, "Top artists", _bar_rows(stats["top_artists"])))
-        parts.append(_section(2, "Top tracks", _bar_rows(stats["top_tracks"])))
-        parts.append(_section(3, "Top albums", _bar_rows(stats["top_albums"])))
+        parts.append('<div class="dash">')
         parts.append(_section(
-            4, "Month by month", _column_chart(stats["months"], show_values=True)
+            1, "Month by month",
+            _column_chart(stats["months"], show_values=True), span="span-7",
         ))
         parts.append(_section(
-            5,
+            2,
             f'When you listened <span class="muted">({_esc(tz_name)})</span>',
-            _column_chart(stats["hours"]),
+            _column_chart(stats["hours"]), span="span-5",
         ))
+        parts.append("</div>")
+
+        parts.append('<div class="dash">')
+        parts.append(_section(
+            3, "Top artists",
+            _bar_rows(stats["top_artists"], "artist", artist_images), span="span-4",
+        ))
+        parts.append(_section(
+            4, "Top tracks", _bar_rows(stats["top_tracks"], "track"), span="span-4",
+        ))
+        parts.append(_section(
+            5, "Top albums", _bar_rows(stats["top_albums"], "album"), span="span-4",
+        ))
+        parts.append("</div>")
 
         cards = []
         if stats["busiest_day"]:
@@ -609,18 +700,6 @@ def build_html(stats, user, year, tz_name):
             cards.append(_stat_card(
                 "Busiest weekday", stats["busiest_weekday"], delay=len(cards) * 80
             ))
-        cards.append(_stat_card(
-            "One-hit wonders",
-            f'{stats["one_hit_wonders"]:,}',
-            "tracks you played exactly once",
-            delay=len(cards) * 80,
-        ))
-        cards.append(_stat_card(
-            "Daily average",
-            f'{stats["avg_per_active_day"]:,}',
-            "scrobbles per day you listened",
-            delay=len(cards) * 80,
-        ))
         if stats["all_year_artists"]:
             cards.append(_stat_card(
                 "All-year artists",

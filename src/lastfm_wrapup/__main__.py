@@ -2,6 +2,7 @@ import argparse
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .artwork import fetch_artist_images
 from .fetcher import fetch_listens, load_cache, save_cache
 from .report import build_html
 from .stats import compute_stats
@@ -22,6 +23,9 @@ def main(argv=None):
     parser.add_argument("--cache", default=None, help="cache file path")
     parser.add_argument("--refresh", action="store_true", help="re-fetch even if cached")
     parser.add_argument("--delay", type=float, default=1.0, help="seconds between API pages")
+    parser.add_argument(
+        "--no-images", action="store_true", help="skip artist image lookup"
+    )
     args = parser.parse_args(argv)
 
     start = int(datetime(args.year, 1, 1, tzinfo=timezone.utc).timestamp())
@@ -38,7 +42,23 @@ def main(argv=None):
         print(f"Fetched {len(scrobbles):,} scrobbles → {cache}")
 
     stats = compute_stats(scrobbles, tz_name=args.tz, year=args.year)
-    html = build_html(stats, user=args.user, year=args.year, tz_name=args.tz)
+
+    artist_images = {}
+    if stats["total"] and not args.no_images:
+        names = [a["name"] for a in stats["top_artists"]]
+        artist_images = fetch_artist_images(
+            names, cache_path="data/artwork-cache.json"
+        )
+        found = sum(1 for url in artist_images.values() if url)
+        print(f"Artist images: {found}/{len(names)} found")
+
+    html = build_html(
+        stats,
+        user=args.user,
+        year=args.year,
+        tz_name=args.tz,
+        artist_images=artist_images,
+    )
     Path(args.out).write_text(html)
     print(f"Wrote {args.out}")
 
