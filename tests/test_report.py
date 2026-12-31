@@ -1,0 +1,48 @@
+from datetime import datetime, timezone
+
+from lastfm_wrapup.fetcher import Scrobble
+from lastfm_wrapup.report import build_html
+from lastfm_wrapup.stats import compute_stats
+
+
+def ts(y, m, d, h=12):
+    return int(datetime(y, m, d, h, tzinfo=timezone.utc).timestamp())
+
+
+def make_stats(scrobbles):
+    return compute_stats(scrobbles, tz_name="UTC", year=2026)
+
+
+def test_report_contains_key_sections():
+    scrobbles = [
+        Scrobble(ts(2026, 1, 1, 10), "Mudhoney", "Good Enough", "Every Good Boy"),
+        Scrobble(ts(2026, 1, 1, 11), "Mudhoney", "Good Enough", "Every Good Boy"),
+    ]
+    html = build_html(make_stats(scrobbles), user="bcix3", year=2026, tz_name="UTC")
+
+    assert "2026 in music" in html
+    assert "Your top artist was" in html
+    assert "Mudhoney" in html
+    assert "Top artists" in html
+    assert "Top tracks" in html
+    assert "Top albums" in html
+    assert "Month by month" in html
+    assert "When you listened" in html
+    assert "<svg" in html
+    assert "2 scrobbles" in html
+
+
+def test_report_escapes_user_data():
+    scrobbles = [
+        Scrobble(ts(2026, 3, 3, 10), '<img src=x onerror=alert(1)>', "T", "Al"),
+    ]
+    html = build_html(make_stats(scrobbles), user="bcix3", year=2026, tz_name="UTC")
+
+    assert "<img src=x" not in html
+    assert "&lt;img src=x" in html
+
+
+def test_report_handles_empty_stats():
+    html = build_html(make_stats([]), user="bcix3", year=2026, tz_name="UTC")
+
+    assert "No listens found" in html

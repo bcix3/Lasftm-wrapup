@@ -39,8 +39,9 @@ Options:
 | `--delay` | `1.0` | Seconds between API pages (be polite) |
 
 The fetched scrobbles are cached in `data/` so repeated runs are instant and
-you don't hammer the API. Both `data/` and `report.html` are gitignored
-because they contain personal listening history.
+you don't hammer the API. `data/` is gitignored because it holds your raw
+listening history; `report.html` contains aggregated stats only and is
+committed to share the report.
 
 ## Development
 
