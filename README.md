@@ -54,7 +54,7 @@ requires no authentication.
 ```bash
 python -m venv .venv
 .venv/bin/pip install -e .
-.venv/bin/python -m lastfm_wrapup --user YOUR_LISTENBRAINZ_USER --year 2026 --tz Europe/London
+.venv/bin/python -m lastfm_wrapup --user YOUR_LISTENBRAINZ_USER --year 2026 --tz Europe/Dublin
 ```
 
 Options:
