@@ -158,6 +158,14 @@ a { color: var(--accent); }
 @media (max-width: 800px) {
   .span-4, .span-5, .span-6, .span-7 { grid-column: span 12; }
 }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.fact { background: #141414; border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+.fact-label {
+  margin: 0; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .14em; color: var(--accent); font-weight: 700;
+}
+.fact-text { margin: 8px 0 6px; font-size: 1.05rem; font-weight: 600; line-height: 1.4; }
+.fact-sub { margin: 0; color: var(--muted); font-size: .85rem; }
 .js-only { display: none !important; }
 .js .js-only { display: inline-block !important; }
 .story-button {
@@ -674,7 +682,7 @@ def _story_overlay(stats, user, year, tz_name, artist_images=None, overrides=Non
     return "".join(parts)
 
 
-def build_html(stats, user, year, tz_name, artist_images=None, overrides=None):
+def build_html(stats, user, year, tz_name, artist_images=None, overrides=None, facts=None):
     total = stats["total"]
     generated = datetime.now(timezone.utc).strftime("%d %b %Y %H:%M UTC")
     parts = [
@@ -768,6 +776,22 @@ def build_html(stats, user, year, tz_name, artist_images=None, overrides=None):
             span="span-4",
         ))
         parts.append("</div>")
+
+        if facts:
+            tiles = "".join(
+                f'<div class="fact reveal" style="--d:{i * 70}ms">'
+                f'<p class="fact-label">{_esc(fact["label"])}</p>'
+                f'<p class="fact-text">{_esc(fact["text"])}</p>'
+                f'<p class="fact-sub">{_esc(fact["sub"])}</p></div>'
+                for i, fact in enumerate(facts)
+            )
+            parts.append('<div class="dash">')
+            parts.append(
+                '<section class="card reveal span-12">'
+                '<p class="kicker">06</p><h2>Random facts</h2>'
+                f'<div class="facts">{tiles}</div></section>'
+            )
+            parts.append("</div>")
 
         cards = []
         if stats["busiest_day"]:

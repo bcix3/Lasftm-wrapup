@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .artwork import fetch_artist_images, load_overrides
+from .facts import compute_facts
 from .fetcher import fetch_listens, load_cache, save_cache
 from .report import build_html
 from .stats import compute_stats
@@ -47,6 +48,7 @@ def main(argv=None):
         print(f"Fetched {len(scrobbles):,} scrobbles → {cache}")
 
     stats = compute_stats(scrobbles, tz_name=args.tz, year=args.year)
+    facts = compute_facts(scrobbles, stats, tz_name=args.tz, year=args.year)
 
     artist_images = {}
     if stats["total"] and not args.no_images:
@@ -68,6 +70,7 @@ def main(argv=None):
         tz_name=args.tz,
         artist_images=artist_images,
         overrides=overrides,
+        facts=facts,
     )
     Path(args.out).write_text(html)
     print(f"Wrote {args.out}")

@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 
+from lastfm_wrapup.facts import compute_facts
 from lastfm_wrapup.fetcher import Scrobble
 from lastfm_wrapup.report import build_html
 from lastfm_wrapup.stats import compute_stats
@@ -120,3 +121,16 @@ def test_artwork_overrides_win_in_dashboard_and_story():
     story = html[html.index('id="story"'):]
     assert "https://img/override.jpg" in story
     assert "https://img/artist-override.jpg" in story
+
+
+def test_report_renders_facts():
+    scrobbles = [
+        Scrobble(ts(2026, 1, 1, 9), "A", "First", "Al"),
+        Scrobble(ts(2026, 12, 31, 23), "B", "Last", "Al"),
+    ]
+    stats = make_stats(scrobbles)
+    facts = compute_facts(scrobbles, stats, tz_name="UTC", year=2026)
+    html = build_html(stats, user="bcix3", year=2026, tz_name="UTC", facts=facts)
+
+    assert "Random facts" in html
+    assert "Year in bookends" in html

@@ -20,6 +20,12 @@ The main page is a responsive **dashboard**: KPI tiles up top, charts side by
 side, and artwork-rich top lists (round artist photos, square album covers),
 collapsing to a single column on narrow screens.
 
+A **Random facts** section computes Spotify-style observations from your
+history: year bookends (first/last track of the year), weekend and
+after-hours listening splits, second-half vs first-half change, longest
+silence between scrobbles, January vs December anthems, late-year
+discoveries, and one-hit-wonder share.
+
 ## Artwork
 
 - **Album/track covers** come from the [Cover Art Archive](https://coverartarchive.org/),
@@ -89,6 +95,8 @@ committed to share the report.
   pagination over a bounded time range, deduplication, JSON cache)
 - `src/lastfm_wrapup/artwork.py` — Cover Art Archive URLs and Deezer artist
   photo lookup with caching
+- `src/lastfm_wrapup/facts.py` — Spotify-style random facts computed from
+  the scrobbles
 - `src/lastfm_wrapup/stats.py` — all report statistics
 - `src/lastfm_wrapup/report.py` — self-contained HTML/SVG generator
 - `src/lastfm_wrapup/__main__.py` — CLI entry point
