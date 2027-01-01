@@ -632,3 +632,11 @@ def test_story_tap_zones_never_show_focus_ring():
     assert '<button class="nav prev" type="button" tabindex="-1"' in html
     assert '<button class="nav next" type="button" tabindex="-1"' in html
     assert ".nav:focus, .nav:focus-visible { outline: none; }" in CSS
+
+
+def test_all_year_chips_fill_the_row():
+    from lastfm_wrapup.report import CSS
+
+    # auto-fit collapses empty tracks so a few chips stretch across the card
+    assert "grid-template-columns: repeat(auto-fit, minmax(210px, 1fr))" in CSS
+    assert "auto-fill, minmax(210px" not in CSS
