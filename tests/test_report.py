@@ -29,7 +29,7 @@ def test_report_contains_key_sections():
     html = build_html(make_stats(scrobbles), user="bcix3", year=2026, tz_name="UTC")
 
     assert "2026 in music" in html
-    assert "Your top artist was" in html
+    assert "artist-spotlight" in html
     assert "Mudhoney" in html
     assert "Top artists" in html
     assert "Top tracks" in html
@@ -340,18 +340,20 @@ def test_heatmap_tooltips_and_levels():
     assert 'class="hm l1"' in svg
 
 
-def test_narrative_names_get_their_own_line():
+def test_highlights_row_replaces_repeated_cards():
     scrobbles = [
         Scrobble(ts(2026, 1, 1, 10), "Mudhoney", "Good Enough", "Every Good Boy"),
         Scrobble(ts(2026, 1, 1, 11), "Mudhoney", "Good Enough", "Every Good Boy"),
     ]
     html = build_html(make_stats(scrobbles), user="bcix3", year=2026, tz_name="UTC")
 
-    assert '<span class="lead">Your top artist was</span>' in html
-    assert '<strong class="name">Mudhoney</strong>' in html
-    assert '<span class="lead">On repeat</span>' in html
-    assert '<strong class="name">Good Enough</strong>' in html
-    assert "Your top artist was <strong>" not in html
+    assert 'class="grid highlights"' in html
+    assert "<h3>On repeat</h3>" in html
+    assert '<p class="stat-value">Good Enough</p>' in html
+    assert "Your top artist was" not in html
+    assert "<h3>Busiest month</h3>" not in html
+    # highlights sit above the charts
+    assert html.index("highlights") < html.index("Month by month")
 
 
 def test_report_includes_heatmap():
@@ -417,14 +419,14 @@ def test_story_text_slides_have_content_visuals():
     story = html[html.index('id="story"'):]
 
     for marker in ("slide-collage", "mini-bars", "week-strip", "streak-dots",
-                   "slideClockGradient", "donutGradient", "slide-covers",
+                   "slideClockGradient", "slide-list", "slide-covers",
                    "half-bars", "slide-eq"):
         assert marker in story, marker
 
 
 def test_slide_visual_helpers():
     from lastfm_wrapup.report import (
-        _slide_collage, _slide_covers, _slide_donut, _slide_half_bars,
+        _slide_collage, _slide_covers, _slide_half_bars, _slide_top_list,
         _slide_mini_months, _slide_streak, _slide_week,
     )
 
@@ -440,9 +442,12 @@ def test_slide_visual_helpers():
     streak = _slide_streak({"days": 53, "start": "9 Nov 2026", "end": "31 Dec 2026"})
     assert streak.count("<rect") == 53
 
-    donut = _slide_donut(69)
-    assert "69%" in donut
-    assert "donutGradient" in donut
+    top = _slide_top_list(
+        [{"name": f"T{i}", "artist": "A & B", "count": 10 - i, "release_mbid": ""}
+         for i in range(5)], {})
+    assert top.count("<li") == 5
+    assert "A &amp; B" in top
+    assert "10 plays" in top
 
     halves = _slide_half_bars({"first_half": 100, "second_half": 150})
     assert halves.count("half-row") == 2
@@ -553,3 +558,68 @@ def test_story_includes_fact_slides_before_wrap():
     assert "Second-half surge" in story
     assert "Monthly anthems" in story
     assert story.index("Monthly anthems") < story.index("That's a wrap")
+
+
+def test_long_streak_dots_stay_inside_viewbox():
+    import re
+    from lastfm_wrapup.report import _slide_streak
+
+    svg = _slide_streak({"days": 365, "start": "1 Jan 2026", "end": "31 Dec 2026"})
+    width, height = map(float, re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', svg).groups())
+    rects = re.findall(r'<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"', svg)
+
+    assert len(rects) == 365
+    for x, y, w, h in rects:
+        assert float(x) + float(w) <= width + 0.2
+        assert float(y) + float(h) <= height + 0.2
+
+
+def test_heatmap_is_wrapped_for_horizontal_scroll():
+    html = build_html(
+        make_stats([Scrobble(ts(2026, 1, 1, 10), "A", "T", "Al")]),
+        user="bcix3", year=2026, tz_name="UTC",
+    )
+    assert '<div class="hm-scroll"><svg' in html
+
+
+def test_two_column_lists_can_shrink_below_content_width():
+    from lastfm_wrapup.report import CSS
+
+    assert "grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)" in CSS
+    assert ".rows-2col { grid-template-columns: minmax(0, 1fr); }" in CSS
+
+
+def test_story_all_year_slide_caps_at_five_with_more_note():
+    from lastfm_wrapup.report import _story_overlay
+
+    stats = make_stats([Scrobble(ts(2026, 1, 1, 10), "A", "T", "Al")])
+    names = [f"Artist {i}" for i in range(8)]
+    stats["all_year_artists"] = names
+    html = _story_overlay(stats, "u", 2026, "UTC")
+
+    assert "Artist 4" in html and "Artist 5" not in html
+    assert "played in all 12 months · +3 more" in html
+
+
+def test_story_replaces_one_hit_slide_with_top_songs():
+    scrobbles = rich_scrobbles()
+    stats = make_stats(scrobbles)
+    html = build_html(stats, user="bcix3", year=2026, tz_name="UTC")
+    story = html[html.index('id="story"'):]
+
+    assert "tracks you played exactly once" not in story
+    assert "The sound of 2026" in story
+    assert story.index("Your top track") < story.index("The sound of 2026")
+
+
+def test_surge_slide_uses_indigo_theme():
+    import re
+    scrobbles = rich_scrobbles()
+    stats = make_stats(scrobbles)
+    facts = compute_facts(scrobbles, stats, tz_name="UTC", year=2026)
+    html = build_html(stats, user="bcix3", year=2026, tz_name="UTC", facts=facts)
+    story = html[html.index('id="story"'):]
+    section = re.search(r'<section class="slide (g\d)[^"]*"[^>]*><div class="content">'
+                        r'<div class="half-bars', story)
+
+    assert section and section.group(1) == "g4"
