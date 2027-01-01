@@ -264,7 +264,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--g2); outline-of
 .fact-sub { margin: 0; color: var(--muted); font-size: .85rem; }
 .ay-card { background: linear-gradient(120deg, rgba(213, 16, 7, .10), rgba(122, 92, 255, .08)); }
 .ay-artists {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 12px; margin-top: 18px;
 }
 .ay-artist {
