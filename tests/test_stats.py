@@ -120,3 +120,39 @@ def test_on_repeat_includes_release_mbid():
     stats = compute_stats(scrobbles, tz_name="UTC", year=2026)
 
     assert stats["on_repeat"]["release_mbid"] == "m9"
+
+
+def test_only_local_year_is_counted():
+    # 20:00 UTC on 31 Dec 2026 is already 1 Jan 2027 in Tokyo.
+    scrobbles = [
+        Scrobble(ts(2026, 6, 1), "A", "x"),
+        Scrobble(ts(2026, 12, 31, 20), "B", "y"),
+    ]
+    stats = compute_stats(scrobbles, tz_name="Asia/Tokyo", year=2026)
+
+    assert stats["total"] == 1
+    assert stats["last_listen"] == "1 Jun 2026"
+    assert "2027-01-01" not in stats["daily"]
+
+
+def test_previous_year_local_listens_excluded():
+    # 02:00 UTC on 1 Jan 2026 is still 31 Dec 2025 in New York.
+    scrobbles = [
+        Scrobble(ts(2026, 1, 1, 2), "A", "x"),
+        Scrobble(ts(2026, 3, 1), "B", "y"),
+    ]
+    stats = compute_stats(scrobbles, tz_name="America/New_York", year=2026)
+
+    assert stats["total"] == 1
+    assert stats["months"][11]["count"] == 0
+
+
+def test_all_year_artists_not_capped():
+    scrobbles = [
+        Scrobble(ts(2026, m, 1), f"Artist {a}", "T")
+        for m in range(1, 13) for a in range(7)
+    ]
+    stats = compute_stats(scrobbles, tz_name="UTC", year=2026)
+
+    assert len(stats["all_year_artists"]) == 7
+    assert len(stats["all_year_artist_details"]) == 7

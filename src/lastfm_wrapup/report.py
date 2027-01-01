@@ -34,7 +34,7 @@ body::after {
   position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 99;
   background: linear-gradient(90deg, var(--g1), var(--g2), var(--g3), var(--g4));
 }
-.wrap { max-width: 920px; margin: 0 auto; padding: 48px 20px 64px; position: relative; z-index: 1; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 48px 20px 64px; position: relative; z-index: 1; }
 .hero { position: relative; overflow: hidden; text-align: center; padding: 40px 0 44px; }
 .hero-inner { position: relative; z-index: 1; }
 .blob {
@@ -87,30 +87,13 @@ h1 {
 .card:hover { box-shadow: 0 14px 44px rgba(213, 16, 7, .14); }
 .card.reveal.visible:hover { transform: translateY(-4px); }
 .card h2 { margin: 0 0 16px; font-size: 1.4rem; text-transform: uppercase; letter-spacing: .01em; }
-.narrative { font-size: 1.7rem; font-weight: 600; line-height: 1.4; }
-.narrative strong {
-  background: linear-gradient(90deg, var(--g2), var(--g3));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.narrative .lead {
-  display: block; font-size: .85rem; font-weight: 700;
-  text-transform: uppercase; letter-spacing: .14em; color: var(--muted);
-}
-.narrative .name {
-  display: block; font-size: 2.2rem; line-height: 1.15;
-  margin: 10px 0 12px; overflow-wrap: break-word;
-}
-.narrative .sub {
-  display: block; font-size: 1rem; color: var(--muted);
-  font-weight: 400; margin-top: 8px;
-}
 .row {
   margin: 14px 0; transition: opacity .5s ease, transform .5s ease;
   transition-delay: var(--d, 0ms);
 }
 .row .label { display: flex; justify-content: space-between; gap: 12px; font-size: .95rem; }
 .row .name { display: flex; align-items: center; min-width: 0; }
-.row .text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .row .label { align-items: center; }
 .row .text.two-line { overflow: visible; white-space: normal; }
 .row .text .line1, .row .text .line2 {
@@ -146,7 +129,8 @@ h1 {
   margin: 0 0 8px; font-size: .78rem; text-transform: uppercase;
   letter-spacing: .12em; color: var(--muted);
 }
-.stat-value { font-size: 1.5rem; font-weight: 700; margin: 0; }
+.stat-value { font-size: 1.5rem; font-weight: 700; margin: 0; line-height: 1.2; overflow-wrap: anywhere; }
+.highlights { margin: 16px 0; }
 .stat .muted { font-size: .85rem; margin: 6px 0 0; }
 svg { width: 100%; height: auto; display: block; }
 svg text { fill: var(--muted); font-size: 11px; font-family: inherit; }
@@ -157,8 +141,11 @@ svg text.val { fill: var(--text); font-size: 11px; }
   transition: transform .9s cubic-bezier(.22, 1, .36, 1);
   transition-delay: var(--d, 0ms);
 }
-.month-label { fill: var(--muted); font-size: 11px; }
-.month-value { fill: var(--text); font-size: 11px; }
+.month-label { fill: #b5b5b5; font-size: 14px; }
+.month-value { fill: var(--text); font-size: 14px; }
+@media (max-width: 560px) {
+  .month-label, .month-value { font-size: 20px; }
+}
 .js .reveal {
   opacity: 0; transform: translateY(26px);
   transition: opacity .7s ease, transform .7s ease;
@@ -192,9 +179,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--g2); outline-of
 @media (max-width: 800px) {
   .span-5, .span-6, .span-7 { grid-column: span 12; }
 }
-.rows-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+.rows-2col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 28px; }
 @media (max-width: 800px) {
-  .rows-2col { grid-template-columns: 1fr; }
+  .rows-2col { grid-template-columns: minmax(0, 1fr); }
 }
 .artist-showcase {
   display: grid; grid-template-columns: minmax(220px, .85fr) minmax(0, 2fr);
@@ -256,7 +243,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--g2); outline-of
   .artist-spotlight .art-wrap { width: 110px; height: 110px; }
 }
 @media (max-width: 560px) {
-  .artist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .artist-grid { gap: 8px; }
+  .artist-card { padding: 14px 6px 10px; }
+  .artist-card .art-wrap { width: 52px; height: 52px; }
+  .artist-card h3 { font-size: .8rem; }
 }
 .facts { display: grid; grid-template-columns: repeat(var(--facts-cols, 4), 1fr); gap: 14px; }
 @media (max-width: 1000px) {
@@ -273,11 +263,18 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--g2); outline-of
 .fact-text { margin: 8px 0 6px; font-size: 1.05rem; font-weight: 600; line-height: 1.4; }
 .fact-sub { margin: 0; color: var(--muted); font-size: .85rem; }
 .ay-card { background: linear-gradient(120deg, rgba(213, 16, 7, .10), rgba(122, 92, 255, .08)); }
-.ay-artists { display: flex; flex-wrap: wrap; gap: 26px; justify-content: center; margin-top: 18px; }
-.ay-artist { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; max-width: 150px; }
-.ay-artist .art-wrap { width: 60px; height: 60px; margin-right: 0; }
-.ay-name { font-weight: 600; font-size: .92rem; line-height: 1.3; }
-.ay-count { color: var(--muted); font-size: .78rem; }
+.ay-artists {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px; margin-top: 18px;
+}
+.ay-artist {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px;
+  align-items: center; padding: 10px 12px; border-radius: 12px;
+  background: rgba(0, 0, 0, .25); border: 1px solid var(--border);
+}
+.ay-artist .art-wrap { width: 48px; height: 48px; margin-right: 0; grid-row: span 2; }
+.ay-name { font-weight: 600; font-size: .92rem; line-height: 1.3; overflow-wrap: anywhere; align-self: end; }
+.ay-count { color: var(--muted); font-size: .78rem; align-self: start; }
 .personality {
   display: flex; gap: 22px; align-items: center;
   background: linear-gradient(120deg, rgba(213, 16, 7, .16), rgba(122, 92, 255, .12));
@@ -294,16 +291,26 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--g2); outline-of
 .clock-track { fill: #1a1a1a; }
 .clock-seg { transition: opacity .5s ease; transition-delay: var(--d, 0ms); }
 .js .reveal:not(.visible) .clock-seg { opacity: 0; }
-.clock-hour { fill: var(--muted); font-size: 11px; }
+.clock-hour { fill: #b5b5b5; font-size: 14px; }
+@media (max-width: 560px) {
+  .clock-hour { font-size: 18px; }
+}
+.slide .clock-track { fill: rgba(255, 255, 255, .14); }
+.slide .clock-seg { fill: rgba(255, 255, 255, .92); }
+.slide .clock-hour { fill: rgba(255, 255, 255, .8); font-size: 16px; }
 .clock-peak { fill: var(--text); font-size: 36px; font-weight: 700; }
 .clock-peak-label { fill: var(--muted); font-size: 10px; letter-spacing: .18em; }
 .chart-note { font-size: .8rem; margin: 10px 0 0; text-align: center; }
-.hm.l0 { fill: #1c1c1c; }
-.hm.l1 { fill: #5c1a1a; }
-.hm.l2 { fill: #93231f; }
-.hm.l3 { fill: #cf3a1f; }
-.hm.l4 { fill: #ff7a18; }
-.hm-label { fill: var(--muted); font-size: 10px; }
+.hm.l0 { fill: #222; }
+.hm.l1 { fill: #6e2a12; }
+.hm.l2 { fill: #a8321a; }
+.hm.l3 { fill: #e2501f; }
+.hm.l4 { fill: #ffa040; }
+.hm-label { fill: #b5b5b5; font-size: 11px; }
+.hm-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (max-width: 700px) {
+  .hm-scroll svg { min-width: 700px; }
+}
 .js-only { display: none !important; }
 .js .js-only { display: inline-block !important; }
 .story-button {
@@ -395,14 +402,39 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--g2); outline-of
 .week-day.hot .wd, .week-day.hot .dc { color: rgba(255, 255, 255, .85); }
 .streak-wrap { width: min(78vw, 340px); margin: 0 auto 24px; }
 .streak-dots { width: 100%; height: auto; display: block; }
-.donut-value { fill: #fff; font-size: 34px; font-weight: 700; }
-.donut-label { fill: rgba(255, 255, 255, .65); font-size: 10px; letter-spacing: .18em; }
-.half-bars { width: min(78vw, 360px); margin: 0 auto 24px; display: grid; gap: 14px; }
-.half-row { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; gap: 10px; font-size: .8rem; color: rgba(255, 255, 255, .85); }
-.half-track { height: 14px; background: rgba(255, 255, 255, .12); border-radius: 7px; overflow: hidden; }
-.half-fill { height: 100%; border-radius: 7px; background: rgba(255, 255, 255, .35); }
-.half-row.hot .half-fill { background: linear-gradient(90deg, #d51007, #ff7a18); }
-.half-row .hv { text-align: right; font-weight: 700; color: #fff; }
+.slide-list {
+  list-style: none; margin: 0 auto 22px; padding: 0; width: min(86vw, 420px);
+  display: grid; gap: 10px; text-align: left;
+}
+.slide-list li {
+  display: grid; grid-template-columns: 22px 48px minmax(0, 1fr) auto;
+  align-items: center; gap: 12px; padding: 8px 12px 8px 10px;
+  background: rgba(0, 0, 0, .22); border-radius: 12px;
+}
+.slide-list .sl-rank { font-weight: 700; font-size: 1.1rem; color: rgba(255, 255, 255, .7); text-align: center; }
+.slide-list .slide-art {
+  width: 48px; height: 48px; margin: 0; font-size: 1.1rem;
+  border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, .3);
+}
+.slide-list .sl-name, .slide-list .sl-artist {
+  display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.slide-list .sl-name { font-weight: 700; color: #fff; }
+.slide-list .sl-artist { font-size: .82rem; color: rgba(255, 255, 255, .75); }
+.slide-list .sl-count { font-weight: 700; color: #fff; font-size: .9rem; white-space: nowrap; }
+.half-bars {
+  width: min(84vw, 380px); margin: 0 auto 26px; display: grid; gap: 14px;
+  padding: 18px 18px; border-radius: 16px; background: rgba(0, 0, 0, .28);
+}
+.half-row {
+  display: grid; grid-template-columns: 70px 1fr 56px; align-items: center; gap: 12px;
+  font-size: .9rem; font-weight: 700; letter-spacing: .06em; color: rgba(255, 255, 255, .75);
+}
+.half-track { height: 22px; background: rgba(255, 255, 255, .14); border-radius: 11px; overflow: hidden; }
+.half-fill { height: 100%; border-radius: 11px; background: rgba(255, 255, 255, .45); }
+.half-row.hot { color: #fff; }
+.half-row.hot .half-fill { background: #fff; }
+.half-row .hv { text-align: right; color: #fff; }
 .slide-eq { margin-bottom: 24px; }
 .g1 { background: linear-gradient(160deg, #d51007, #7a1030 60%, #120608); }
 .g2 { background: linear-gradient(160deg, #ff7a18, #d51007 55%, #1a0605); }
@@ -435,6 +467,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--g2); outline-of
   position: absolute; top: 0; bottom: 0; width: 32%;
   background: transparent; border: 0; cursor: pointer; z-index: 4;
 }
+.nav:focus, .nav:focus-visible { outline: none; }
 .nav.prev { left: 0; }
 .nav.next { right: 0; }
 .story-hint {
@@ -470,7 +503,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--g2); outline-of
   .js .reveal:not(.visible) .artist-card { opacity: 1 !important; transform: none !important; }
   .fill { width: var(--w) !important; }
   .month-bar, .clock-seg { transform: none !important; opacity: 1 !important; }
-  .gradient-text, .big, .narrative .name, .narrative strong {
+  .gradient-text, .big {
     background: none !important; color: #b00 !important;
     -webkit-text-fill-color: #b00 !important;
   }
@@ -1108,16 +1141,20 @@ def _slide_week(daily, busiest):
 def _slide_streak(streak):
     days = streak["days"]
     width, gap = 340, 2
-    cell = max(1.5, (width - gap * (days - 1)) / days)
-    height = cell + 4
+    # Long streaks wrap onto extra rows so the dots never overflow the width.
+    rows = math.ceil(days / 40)
+    cols = math.ceil(days / rows)
+    cell = (width - gap * (cols - 1)) / cols
+    height = rows * (cell + gap) + 2
     parts = [
         f'<svg viewBox="0 0 {width} {height:.1f}" class="streak-dots" '
         f'role="img" aria-label="{days} day listening streak">'
     ]
     for i in range(days):
         opacity = 0.4 + 0.6 * (i / max(days - 1, 1))
+        col, row = i % cols, i // cols
         parts.append(
-            f'<rect x="{i * (cell + gap):.1f}" y="2" width="{cell:.1f}" '
+            f'<rect x="{col * (cell + gap):.1f}" y="{2 + row * (cell + gap):.1f}" width="{cell:.1f}" '
             f'height="{cell:.1f}" rx="2" fill="#ff7a18" '
             f'opacity="{opacity:.2f}"/>'
         )
@@ -1125,29 +1162,21 @@ def _slide_streak(streak):
     return f'<div class="streak-wrap anim" style="--d:0ms">{"".join(parts)}</div>'
 
 
-def _slide_donut(percent):
-    parts = [
-        '<svg viewBox="0 0 200 200" role="img" aria-label="One-hit wonder share">',
-        '<defs><linearGradient id="donutGradient" x1="0" y1="0" x2="1" y2="1">'
-        '<stop offset="0" stop-color="#d51007"/>'
-        '<stop offset="1" stop-color="#ff7a18"/>'
-        "</linearGradient></defs>",
-        f'<path d="{_annular_sector(100, 100, 62, 84, 0, 359.99)}" fill="#2a2a2a"/>',
-    ]
-    if percent > 0:
-        angle = max(0.5, 360 * percent / 100)
-        parts.append(
-            f'<path d="{_annular_sector(100, 100, 62, 84, 0, angle)}" '
-            'fill="url(#donutGradient)"/>'
+def _slide_top_list(tracks, overrides):
+    items = []
+    for rank, track in enumerate(tracks, 1):
+        url = ((overrides or {}).get(_override_key("track", track))
+               or album_art_url(track.get("release_mbid")))
+        noun = "play" if track["count"] == 1 else "plays"
+        items.append(
+            f'<li class="anim" style="--d:{(rank - 1) * 90}ms">'
+            f'<span class="sl-rank">{rank}</span>'
+            f'{_slide_art(url, "square", track["name"])}'
+            f'<span><span class="sl-name">{_esc(track["name"])}</span>'
+            f'<span class="sl-artist">{_esc(track["artist"])}</span></span>'
+            f'<span class="sl-count">{track["count"]:,} {noun}</span></li>'
         )
-    parts.append(
-        f'<text class="donut-value" x="100" y="98" text-anchor="middle">{percent}%</text>'
-    )
-    parts.append(
-        '<text class="donut-label" x="100" y="120" text-anchor="middle">ONE-HIT</text>'
-    )
-    parts.append("</svg>")
-    return f'<div class="slide-chart anim" style="--d:0ms">{"".join(parts)}</div>'
+    return f'<ol class="slide-list">{"".join(items)}</ol>'
 
 
 def _slide_half_bars(story):
@@ -1170,14 +1199,15 @@ def _fact_slide_art(story, overrides):
     kicker = story["kicker"]
     if kicker in ("Year in bookends", "Monthly anthems"):
         return _slide_covers(story.get("covers", []), overrides)
-    if kicker == "Second-half surge":
+    if "first_half" in story:
         return _slide_half_bars(story)
     return ""
 
 
 def _slide_duration(slide):
     words = sum(len(str(slide.get(key, "")).split()) for key in ("kicker", "title", "sub"))
-    return min(9000, max(5000, 3500 + words * 280))
+    return max(slide.get("min_duration", 0),
+               min(9000, max(5000, 3500 + words * 280)))
 
 
 def _story_overlay(stats, user, year, tz_name, artist_images=None, overrides=None, facts=None, personality=None):
@@ -1233,6 +1263,16 @@ def _story_overlay(stats, user, year, tz_name, artist_images=None, overrides=Non
             track["name"],
         ),
     )
+    if len(stats["top_tracks"]) >= 3:
+        top5 = stats["top_tracks"][:5]
+        add(
+            f"Your top {len(top5)} songs",
+            f"The sound of {year}",
+            "",
+            f'{sum(t["count"] for t in top5):,} plays between them',
+            art=_slide_top_list(top5, overrides),
+        )
+        slides[-1]["min_duration"] = 8000
     if stats["top_albums"]:
         album = stats["top_albums"][0]
         add(
@@ -1289,21 +1329,16 @@ def _story_overlay(stats, user, year, tz_name, artist_images=None, overrides=Non
         f"your most played hour · {_esc(tz_name)}",
         art=f'<div class="slide-chart anim" style="--d:0ms">{clock_svg}</div>',
     )
-    add(
-        "One-hit wonders",
-        f'{stats["one_hit_wonders"]:,}',
-        "",
-        "tracks you played exactly once",
-        art=_slide_donut(round(100 * stats["one_hit_wonders"]
-                               / max(stats["tracks_count"], 1))),
-    )
     if stats["all_year_artists"]:
+        loyal = stats["all_year_artists"]
+        shown = loyal[:5]
+        more = f" · +{len(loyal) - 5} more" if len(loyal) > 5 else ""
         add(
             "All-year artists",
-            _esc(", ".join(stats["all_year_artists"])),
+            _esc(", ".join(shown)),
             "",
-            "played in all 12 months",
-            art=_slide_avatars(stats["all_year_artists"], artist_images, overrides),
+            f"played in all 12 months{more}",
+            art=_slide_avatars(shown, artist_images, overrides),
         )
     for fact in facts or []:
         story = fact.get("story")
@@ -1314,6 +1349,8 @@ def _story_overlay(stats, user, year, tz_name, artist_images=None, overrides=Non
                 "big": _esc(story["big"]),
                 "sub": _esc(story["sub"]),
                 "art": _fact_slide_art(story, overrides),
+                # white bars read poorly on the red/orange gradients
+                "theme": 4 if "first_half" in story else None,
             })
     add("That's a wrap", f"See you in {year + 1}", "", "tap next to close",
         art=EQ_HTML)
@@ -1328,8 +1365,12 @@ def _story_overlay(stats, user, year, tz_name, artist_images=None, overrides=Non
         'aria-label="Pause story">❚❚</button>',
         '<button class="story-close" id="story-close" type="button" '
         'aria-label="Close story mode">×</button>',
-        '<button class="nav prev" type="button" aria-label="Previous slide"></button>',
-        '<button class="nav next" type="button" aria-label="Next slide"></button>',
+        # Invisible full-height tap zones: kept out of the tab order (arrow
+        # keys navigate) so a focus ring never draws a line down the slide.
+        '<button class="nav prev" type="button" tabindex="-1" '
+        'aria-label="Previous slide"></button>',
+        '<button class="nav next" type="button" tabindex="-1" '
+        'aria-label="Next slide"></button>',
     ]
     for i, slide in enumerate(slides):
         active = " active" if i == 0 else ""
@@ -1340,7 +1381,7 @@ def _story_overlay(stats, user, year, tz_name, artist_images=None, overrides=Non
             else ""
         )
         parts.append(
-            f'<section class="slide g{i % 6 + 1}{active}" '
+            f'<section class="slide g{slide.get("theme") or i % 6 + 1}{active}" '
             f'data-duration="{_slide_duration(slide)}">'
             '<div class="content">'
             f'{slide["art"]}'
@@ -1355,6 +1396,32 @@ def _story_overlay(stats, user, year, tz_name, artist_images=None, overrides=Non
     )
     parts.append("</div>")
     return "".join(parts)
+
+
+def _highlights(stats):
+    """One row of headline cards; the top artist and busiest month already
+    have their own sections, so they are not repeated here."""
+    cards = []
+
+    def add(title, value, sub=""):
+        cards.append(_stat_card(title, value, sub, delay=len(cards) * 80))
+
+    repeat = stats["on_repeat"]
+    if repeat:
+        add("On repeat", repeat["name"],
+            f'by {repeat["artist"]} · {repeat["count"]} plays on {repeat["date"]}')
+    if stats["busiest_day"]:
+        add("Busiest day", f'{stats["busiest_day"]["count"]:,} scrobbles',
+            stats["busiest_day"]["date"])
+    if stats["longest_streak"]:
+        streak = stats["longest_streak"]
+        add("Longest streak", f'{streak["days"]} days',
+            f'{streak["start"]} → {streak["end"]}')
+    if stats["busiest_weekday"]:
+        add("Busiest weekday", stats["busiest_weekday"])
+    if not cards:
+        return ""
+    return f'<div class="grid highlights">{"".join(cards)}</div>'
 
 
 def build_html(stats, user, year, tz_name, artist_images=None, overrides=None, facts=None, personality=None):
@@ -1412,27 +1479,7 @@ def build_html(stats, user, year, tz_name, artist_images=None, overrides=None, f
                 f'<p>{_esc(personality["description"])}</p>'
                 "</div></section>"
             )
-        top_artist = stats["top_artists"][0]
-        share = round(100 * top_artist["count"] / total, 1)
-        repeat = stats["on_repeat"]
-        parts.append('<div class="dash">')
-        parts.append(
-            f'<section class="card narrative reveal {"span-6" if repeat else "span-12"}">'
-            '<span class="lead">Your top artist was</span>'
-            f'<strong class="name">{_esc(top_artist["name"])}</strong>'
-            f'<span class="sub">{top_artist["count"]:,} plays · '
-            f"{share}% of your {year}</span></section>"
-        )
-        if repeat:
-            parts.append(
-                '<section class="card narrative reveal span-6">'
-                '<span class="lead">On repeat</span>'
-                f'<strong class="name">{_esc(repeat["name"])}</strong>'
-                f'<span class="sub">by {_esc(repeat["artist"])} · '
-                f'{repeat["count"]} plays in one day · '
-                f'{_esc(repeat["date"])}</span></section>'
-            )
-        parts.append("</div>")
+        parts.append(_highlights(stats))
 
         parts.append('<div class="dash">')
         parts.append(_section(
@@ -1451,7 +1498,9 @@ def build_html(stats, user, year, tz_name, artist_images=None, overrides=None, f
 
         parts.append('<div class="dash">')
         parts.append(_section(
-            3, "Year in listening", _heatmap(stats["daily"], year), span="span-12",
+            3, "Year in listening",
+            f'<div class="hm-scroll">{_heatmap(stats["daily"], year)}</div>',
+            span="span-12",
         ))
         parts.append("</div>")
 
@@ -1490,34 +1539,6 @@ def build_html(stats, user, year, tz_name, artist_images=None, overrides=None, f
             )
             parts.append("</div>")
 
-        cards = []
-        if stats["busiest_day"]:
-            cards.append(_stat_card(
-                "Busiest day",
-                f'{stats["busiest_day"]["count"]:,} scrobbles',
-                stats["busiest_day"]["date"],
-                delay=len(cards) * 80,
-            ))
-        if stats["busiest_month"]:
-            cards.append(_stat_card(
-                "Busiest month",
-                stats["busiest_month"]["label"],
-                f'{stats["busiest_month"]["count"]:,} scrobbles',
-                delay=len(cards) * 80,
-            ))
-        if stats["longest_streak"]:
-            streak = stats["longest_streak"]
-            cards.append(_stat_card(
-                "Longest streak",
-                f'{streak["days"]} days',
-                f'{streak["start"]} → {streak["end"]}',
-                delay=len(cards) * 80,
-            ))
-        if stats["busiest_weekday"]:
-            cards.append(_stat_card(
-                "Busiest weekday", stats["busiest_weekday"], delay=len(cards) * 80
-            ))
-        parts.append(f'<div class="grid">{"".join(cards)}</div>')
         if stats["all_year_artist_details"]:
             parts.append(
                 '<section class="card reveal ay-card">'

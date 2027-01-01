@@ -34,9 +34,12 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
 
-    start = int(datetime(args.year, 1, 1, tzinfo=timezone.utc).timestamp())
-    end = int(datetime(args.year + 1, 1, 1, tzinfo=timezone.utc).timestamp()) - 1
-    cache = Path(args.cache or f"data/listens-{args.year}.json")
+    # Fetch the UTC year padded by a day on each side so the cache covers the
+    # local year in any timezone (UTC-12..UTC+14); stats filter to --tz's year.
+    pad = 24 * 3600
+    start = int(datetime(args.year, 1, 1, tzinfo=timezone.utc).timestamp()) - pad
+    end = int(datetime(args.year + 1, 1, 1, tzinfo=timezone.utc).timestamp()) - 1 + pad
+    cache = Path(args.cache or f"data/listens-{args.user}-{args.year}.json")
 
     if cache.exists() and not args.refresh:
         scrobbles = load_cache(cache)

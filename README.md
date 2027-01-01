@@ -1,4 +1,4 @@
-# Lasftm-wrapup
+# LastFM-wrapup
 
 A Spotify-Wrapped-style year-in-music report for your **Last.fm** listening
 history, generated as a single self-contained HTML page. Dark Last.fm look
@@ -20,7 +20,7 @@ anthems) just before the closing slide. Slide 2 is your listening
 personality: big emoji, label and description. Every slide carries a
 content-linked visual rather than plain text: a cover collage (intro), mini
 month chart with the biggest month highlighted, a week strip around the
-busiest day, streak dots, the radial clock, a one-hit-wonder donut, dual
+busiest day, streak dots, the radial clock, a top-5 songs list, dual
 covers for bookends and anthems, half-year comparison bars for the surge,
 and an equalizer on the closing slide.
 
@@ -32,15 +32,16 @@ timer, switching tabs pauses playback, and `prefers-reduced-motion` users
 get manual-only mode by default.
 
 The main page is a responsive **dashboard**: KPI tiles up top, a personality
-banner, vertical monthly bars beside a **24-hour radial listening clock** (one segment
+banner, a highlights row (on repeat, busiest day, longest streak, busiest
+weekday), monthly bars beside a **24-hour radial listening clock** (one segment
 per hour, arc length proportional to scrobbles, peak hour in the centre,
 hover tooltips), a year heatmap, and full-width top sections. Top artists
 uses a No. 1 portrait spotlight beside a three-by-three gallery for ranks
 2–10, while tracks and albums use two-column ranked lists (ranks 1–5 left,
 6–10 right, square covers and hover tooltips for full names) — collapsing
 to a single column on narrow screens. Track and album rows stack the title
-on the first line and the artist on a smaller muted second line, so long
-names are never clipped.
+on the first line and the artist on a smaller muted second line; names too
+long for the row are truncated with an ellipsis (full name on hover).
 
 A **Random facts** section computes Spotify-style observations from your
 history: year bookends (first/last track of the year), weekend and
@@ -48,13 +49,15 @@ after-hours listening splits, second-half vs first-half change, longest
 silence between scrobbles, January vs December anthems, late-year
 discoveries, and one-hit-wonder share.
 
-Two more dashboard features:
+More dashboard features:
 
 - **Year in listening** — a GitHub-style heatmap of all 365 days, shaded by
   scrobble count (quantile-based red scale), with per-day hover tooltips,
-  month labels and a Less/More legend.
-- **All-year artists card** — a full-width feature card with round artist
-  photos, names and play counts for everyone you played in all 12 months.
+  month labels and a Less/More legend. On phones it scrolls sideways
+  instead of shrinking.
+- **All-year artists card** — a full-width card listing everyone you played
+  in all 12 months, with round artist photos and play counts (story mode
+  shows the top five plus a "+N more" note).
 - **Listening personality** — a Wrapped-style label computed from your
   metrics: a schedule dimension (Night Owl / Weekend Warrior / Weekday
   Regular / Everyday Listener / Flexible Listener) combined with a taste
@@ -112,7 +115,7 @@ Options:
 | `--year` | `2026` | Calendar year to report on |
 | `--tz` | `UTC` | IANA timezone for the listening clock and daily stats |
 | `--out` | `report.html` | Output HTML file |
-| `--cache` | `data/listens-<year>.json` | Local cache of fetched scrobbles |
+| `--cache` | `data/listens-<user>-<year>.json` | Local cache of fetched scrobbles |
 | `--refresh` | off | Re-fetch even if the cache exists |
 | `--delay` | `1.0` | Seconds between API pages (be polite) |
 | `--no-images` | off | Skip the artist photo lookup |

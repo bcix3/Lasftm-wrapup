@@ -8,8 +8,18 @@ def _date_label(dt):
     return f"{dt.day} {calendar.month_abbr[dt.month]} {dt.year}"
 
 
+def in_local_year(scrobbles, tz_name, year):
+    """Keep only scrobbles whose local date (in tz_name) falls in year."""
+    tz = ZoneInfo(tz_name)
+    return [
+        s for s in scrobbles
+        if datetime.fromtimestamp(s.listened_at, tz).year == year
+    ]
+
+
 def compute_stats(scrobbles, tz_name="UTC", year=2026, top_n=10):
     tz = ZoneInfo(tz_name)
+    scrobbles = in_local_year(scrobbles, tz_name, year)
     local = [datetime.fromtimestamp(s.listened_at, tz) for s in scrobbles]
     total = len(scrobbles)
 
@@ -108,7 +118,7 @@ def compute_stats(scrobbles, tz_name="UTC", year=2026, top_n=10):
     if len(months_covered) == 12:
         loyal = [a for a, m in months_by_artist.items() if len(m) == 12]
         loyal.sort(key=lambda a: artists[a], reverse=True)
-        all_year_artists = loyal[:5]
+        all_year_artists = loyal
 
     busiest_weekday = None
     if weekday:

@@ -6,7 +6,7 @@ from pathlib import Path
 import requests
 
 API_ROOT = "https://api.listenbrainz.org"
-USER_AGENT = "lastfm-wrapup/0.1 (+https://github.com/bcix3/Lasftm-wrapup)"
+USER_AGENT = "lastfm-wrapup/0.1 (+https://github.com/bcix3/LastFM-wrapup)"
 PAGE_SIZE = 1000
 
 

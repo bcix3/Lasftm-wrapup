@@ -69,7 +69,8 @@ def test_second_half_surge_and_late_discoveries():
 
     surge = by_label(facts, "Second-half surge")
     assert "200% more" in surge["text"]
-    assert surge["story"]["big"] == "200%"
+    assert surge["story"]["big"] == "+200%"
+    assert surge["story"]["title"] == "more listening in Jul–Dec"
     assert surge["story"]["first_half"] == 1
     assert surge["story"]["second_half"] == 3
     assert by_label(facts, "Late-year discoveries")["text"].startswith(
@@ -162,3 +163,35 @@ def test_personality_loyalist():
 
 def test_personality_empty():
     assert compute_personality([], compute_stats([], year=2026), year=2026) is None
+
+
+def test_facts_ignore_listens_outside_local_year():
+    scrobbles = [
+        Scrobble(ts(2026, 8, 1), "A", "x"),
+        Scrobble(ts(2026, 12, 31, 20), "B", "y"),  # 1 Jan 2027 in Tokyo
+    ]
+    stats = compute_stats(scrobbles, tz_name="Asia/Tokyo", year=2026)
+    facts = compute_facts(scrobbles, stats, tz_name="Asia/Tokyo", year=2026)
+
+    assert by_label(facts, "Year in bookends")["sub"].startswith("Closed with “x”")
+    assert "Second-half surge" not in [f["label"] for f in facts]
+
+
+def test_late_discoveries_uses_report_year():
+    scrobbles = [Scrobble(ts(2025, 11, 1), "A", "x")]
+    stats = compute_stats(scrobbles, tz_name="UTC", year=2025)
+    facts = compute_facts(scrobbles, stats, tz_name="UTC", year=2025)
+
+    fact = by_label(facts, "Late-year discoveries")
+    assert "first 2025 appearance" in fact["text"]
+    assert "2026" not in fact["text"] + fact["sub"]
+
+
+def test_second_half_slowdown_wording():
+    scrobbles = [
+        Scrobble(ts(2026, 2, d, 12), "A", f"T{d}", "Al") for d in range(1, 5)
+    ] + [Scrobble(ts(2026, 9, 1, 12), "B", "X", "Al")]
+    fact = by_label(make(scrobbles), "Second-half slowdown")
+
+    assert fact["story"]["big"] == "−75%"
+    assert fact["story"]["title"] == "less listening in Jul–Dec"

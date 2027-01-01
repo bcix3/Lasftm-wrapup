@@ -2,6 +2,8 @@ import calendar
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+from .stats import in_local_year
+
 
 def _date_label(dt):
     return f"{dt.day} {calendar.month_abbr[dt.month]} {dt.year}"
@@ -16,6 +18,7 @@ def _pct(part, whole):
 
 def compute_facts(scrobbles, stats, tz_name="UTC", year=2026):
     tz = ZoneInfo(tz_name)
+    scrobbles = in_local_year(scrobbles, tz_name, year)
     rows = sorted(
         ((s, datetime.fromtimestamp(s.listened_at, tz)) for s in scrobbles),
         key=lambda row: row[0].listened_at,
@@ -69,16 +72,18 @@ def compute_facts(scrobbles, stats, tz_name="UTC", year=2026):
     if first_half:
         change = round(100 * (second_half - first_half) / first_half)
         direction = "more" if change >= 0 else "less"
+        kicker = "Second-half surge" if change >= 0 else "Second-half slowdown"
+        sign = "+" if change >= 0 else "−"
         facts.append({
-            "label": "Second-half surge",
+            "label": kicker,
             "text": f"{abs(change)}% {direction} listening in Jul–Dec than Jan–Jun",
             "sub": f"{first_half:,} vs {second_half:,} scrobbles",
             "story": {
-                "kicker": "Second-half surge",
-                "title": f"{direction} listening",
-                "big": f"{abs(change)}%",
-                "sub": f"Jul–Dec vs Jan–Jun · {second_half:,} vs "
-                       f"{first_half:,} scrobbles",
+                "kicker": kicker,
+                "title": f"{direction} listening in Jul–Dec",
+                "big": f"{sign}{abs(change)}%",
+                "sub": f"{second_half:,} scrobbles vs {first_half:,} "
+                       f"in Jan–Jun",
                 "first_half": first_half,
                 "second_half": second_half,
             },
@@ -140,8 +145,8 @@ def compute_facts(scrobbles, stats, tz_name="UTC", year=2026):
     plural = "" if late_artists == 1 else "s"
     facts.append({
         "label": "Late-year discoveries",
-        "text": f"{late_artists} artist{plural} made their first 2026 appearance in Oct–Dec",
-        "sub": "based on first play within your imported history",
+        "text": f"{late_artists} artist{plural} made their first {year} appearance in Oct–Dec",
+        "sub": f"based on first play within {year}",
     })
 
     distinct = stats["tracks_count"]
@@ -158,6 +163,7 @@ def compute_facts(scrobbles, stats, tz_name="UTC", year=2026):
 
 def compute_personality(scrobbles, stats, tz_name="UTC", year=2026):
     tz = ZoneInfo(tz_name)
+    scrobbles = in_local_year(scrobbles, tz_name, year)
     rows = [(s, datetime.fromtimestamp(s.listened_at, tz)) for s in scrobbles]
     total = len(rows)
     if not total:
@@ -166,6 +172,7 @@ def compute_personality(scrobbles, stats, tz_name="UTC", year=2026):
     weekend = round(100 * sum(1 for _, dt in rows if dt.weekday() >= 5) / total)
     late = round(100 * sum(1 for _, dt in rows if dt.hour >= 22 or dt.hour < 4) / total)
     days = stats["days_listened"]
+    year_days = 366 if calendar.isleap(year) else 365
     distinct = stats["tracks_count"]
     one_hit = round(100 * stats["one_hit_wonders"] / distinct) if distinct else 0
     top_share = round(100 * stats["top_artists"][0]["count"] / total, 1)
@@ -180,9 +187,9 @@ def compute_personality(scrobbles, stats, tz_name="UTC", year=2026):
     elif weekend >= 35:
         schedule, emoji, word = "Weekend Warrior", "⚔️", "Weekend"
         schedule_blurb = f"{weekend}% of your scrobbles landed on weekends."
-    elif days >= 0.9 * 365:
+    elif days >= 0.9 * year_days:
         schedule, emoji, word = "Everyday Listener", "📅", "Everyday"
-        schedule_blurb = f"You listened on {days} of 365 days."
+        schedule_blurb = f"You listened on {days} of {year_days} days."
     elif weekend < 30:
         schedule, emoji, word = "Weekday Regular", "☕", "Weekday"
         schedule_blurb = (f"Only {weekend}% weekend listening · busiest day "
