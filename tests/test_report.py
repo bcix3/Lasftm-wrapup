@@ -1,6 +1,11 @@
 import calendar
 import re
+import shutil
+import subprocess
+from pathlib import Path
 from datetime import datetime, timezone
+
+import pytest
 
 from lastfm_wrapup.facts import compute_facts
 from lastfm_wrapup.fetcher import Scrobble
@@ -398,6 +403,26 @@ def test_final_polish_css():
     assert "feTurbulence" in html
     assert "::selection" in html
     assert ".story, .eq, .blob { display: none !important; }" in html
+
+
+def test_story_timer_autoplays_in_simulated_dom(tmp_path):
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node not available for the DOM behavioral test")
+    html = build_html(
+        make_stats(rich_scrobbles()), user="bcix3", year=2026, tz_name="UTC",
+        facts=compute_facts(rich_scrobbles(), make_stats(rich_scrobbles()),
+                            tz_name="UTC", year=2026),
+    )
+    report = tmp_path / "report.html"
+    report.write_text(html)
+    harness = Path(__file__).parent / "story_dom_test.js"
+    result = subprocess.run(
+        [node, str(harness), str(report)],
+        capture_output=True, text=True, timeout=60,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "PASS" in result.stdout
 
 
 def test_story_includes_personality_slide_after_intro():

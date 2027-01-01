@@ -462,7 +462,7 @@ STORY_SCRIPT = """
   var overlay = document.getElementById('story');
   if (!overlay) { return; }
   var slides = Array.prototype.slice.call(overlay.querySelectorAll('.slide'));
-  var segments = Array.prototype.slice.call(overlay.querySelectorAll('.segments span'));
+  var segments = Array.prototype.slice.call(overlay.querySelectorAll('.segments > span'));
   var fills = segments.map(function (seg) { return seg.querySelector('.seg-fill'); });
   var counter = overlay.querySelector('.story-counter');
   var toggle = document.getElementById('story-toggle');

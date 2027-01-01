@@ -126,6 +126,12 @@ committed to share the report.
 .venv/bin/python -m pytest
 ```
 
+The suite includes a behavioral test (`tests/story_dom_test.js`) that executes
+the real story scripts in a simulated DOM via Node and verifies autoplay,
+auto-advance, pause/resume, last-slide stop and reopen behavior. It runs
+automatically within pytest when Node is available (otherwise skipped), and
+can also be run directly: `node tests/story_dom_test.js report.html`.
+
 ## Project layout
 
 - `src/lastfm_wrapup/fetcher.py` — ListenBrainz API client (backwards
