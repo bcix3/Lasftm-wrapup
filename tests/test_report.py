@@ -1,4 +1,5 @@
 import calendar
+import re
 from datetime import datetime, timezone
 
 from lastfm_wrapup.facts import compute_facts
@@ -356,6 +357,32 @@ def test_slide_visual_helpers():
         [{"name": f"Al{i}", "artist": "A", "release_mbid": f"m{i}"} for i in range(8)],
         {})
     assert collage.count("slide-art square") == 6
+
+
+def test_slide_durations_adapt_to_text():
+    from lastfm_wrapup.report import _slide_duration
+
+    assert _slide_duration({"kicker": "a", "title": "b", "sub": "c"}) == 5000
+    assert _slide_duration({"kicker": "", "title": "",
+                            "sub": " ".join(["word"] * 10)}) == 6300
+    long_slide = {"kicker": "", "title": "", "sub": " ".join(["word"] * 40)}
+    assert _slide_duration(long_slide) == 9000
+
+
+def test_story_timer_markup():
+    scrobbles = rich_scrobbles()
+    stats = make_stats(scrobbles)
+    facts = compute_facts(scrobbles, stats, tz_name="UTC", year=2026)
+    html = build_html(stats, user="bcix3", year=2026, tz_name="UTC", facts=facts)
+    story = html[html.index('id="story"'):]
+
+    durations = [int(d) for d in re.findall(r'data-duration="(\d+)"', story)]
+    assert len(durations) == story.count('<section class="slide ')
+    assert all(5000 <= d <= 9000 for d in durations)
+    assert story.count('class="seg-fill"') == len(durations)
+    assert 'id="story-toggle"' in story
+    assert "requestAnimationFrame" in html
+    assert "visibilitychange" in html
 
 
 def test_story_includes_personality_slide_after_intro():

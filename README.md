@@ -24,6 +24,13 @@ busiest day, streak dots, the radial clock, a one-hit-wonder donut, dual
 covers for bookends and anthems, half-year comparison bars for the surge,
 and an equalizer on the closing slide.
 
+Story mode **auto-advances** like Spotify/Instagram stories: each slide gets
+5–9 seconds based on how much text it carries (content-heavy slides linger
+longer), the top segments fill as time elapses, and the deck stops on the
+last slide. A ❚❚/▶ button pauses and resumes, manual navigation resets the
+timer, switching tabs pauses playback, and `prefers-reduced-motion` users
+get manual-only mode by default.
+
 The main page is a responsive **dashboard**: KPI tiles up top, a personality
 banner, vertical monthly bars beside a **24-hour radial listening clock** (one segment
 per hour, arc length proportional to scrobbles, peak hour in the centre,

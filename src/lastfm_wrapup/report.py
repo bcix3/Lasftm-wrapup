@@ -327,9 +327,14 @@ a { color: var(--accent); }
   position: absolute; top: 14px; left: 14px; right: 14px;
   display: flex; gap: 6px; z-index: 5;
 }
-.segments span { flex: 1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .28); }
-.segments span.done { background: rgba(255, 255, 255, .65); }
-.segments span.active { background: #fff; }
+.segments span { flex: 1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .28); overflow: hidden; }
+.segments .seg-fill { display: block; height: 100%; width: 0; background: #fff; border-radius: 2px; }
+.segments span.done .seg-fill { width: 100%; background: rgba(255, 255, 255, .65); }
+.story-toggle {
+  position: absolute; top: 26px; right: 64px; z-index: 6;
+  background: rgba(0, 0, 0, .35); color: #fff; border: 0; border-radius: 50%;
+  width: 38px; height: 38px; font-size: .8rem; cursor: pointer;
+}
 .story-close {
   position: absolute; top: 26px; right: 16px; z-index: 6;
   background: rgba(0, 0, 0, .35); color: #fff; border: 0; border-radius: 50%;
@@ -415,16 +420,60 @@ STORY_SCRIPT = """
   if (!overlay) { return; }
   var slides = Array.prototype.slice.call(overlay.querySelectorAll('.slide'));
   var segments = Array.prototype.slice.call(overlay.querySelectorAll('.segments span'));
+  var fills = segments.map(function (seg) { return seg.querySelector('.seg-fill'); });
   var counter = overlay.querySelector('.story-counter');
+  var toggle = document.getElementById('story-toggle');
   var index = 0;
+  var playing = !reduced;
+  var resumeOnVisible = false;
+  var elapsed = 0;
+  var lastTs = null;
+  var rafId = null;
+
+  function currentDuration() {
+    return parseInt(slides[index].getAttribute('data-duration'), 10) || 6000;
+  }
+  function stopFrame() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    lastTs = null;
+  }
+  function updateToggle() {
+    toggle.textContent = playing ? '❚❚' : '▶';
+    toggle.setAttribute('aria-label', playing ? 'Pause story' : 'Play story');
+  }
+  function frame(ts) {
+    if (lastTs === null) { lastTs = ts; }
+    elapsed += ts - lastTs;
+    lastTs = ts;
+    var p = Math.min(elapsed / currentDuration(), 1);
+    fills[index].style.width = (p * 100) + '%';
+    if (p >= 1) {
+      if (index < slides.length - 1) { show(index + 1); return; }
+      playing = false;
+      stopFrame();
+      updateToggle();
+      return;
+    }
+    rafId = requestAnimationFrame(frame);
+  }
+  function startFrame() {
+    stopFrame();
+    if (playing && overlay.classList.contains('open')) {
+      rafId = requestAnimationFrame(frame);
+    }
+    updateToggle();
+  }
   function show(i) {
     index = Math.max(0, Math.min(slides.length - 1, i));
     slides.forEach(function (slide, n) { slide.classList.toggle('active', n === index); });
     segments.forEach(function (seg, n) {
       seg.classList.toggle('active', n === index);
       seg.classList.toggle('done', n < index);
+      fills[n].style.width = n < index ? '100%' : '0%';
     });
     counter.textContent = (index + 1) + ' / ' + slides.length;
+    elapsed = 0;
+    startFrame();
   }
   function open() {
     overlay.classList.add('open');
@@ -433,6 +482,7 @@ STORY_SCRIPT = """
     show(0);
   }
   function close() {
+    stopFrame();
     overlay.classList.remove('open');
     overlay.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
@@ -447,6 +497,15 @@ STORY_SCRIPT = """
   document.getElementById('story-close').addEventListener('click', close);
   overlay.querySelector('.nav.next').addEventListener('click', next);
   overlay.querySelector('.nav.prev').addEventListener('click', prev);
+  toggle.addEventListener('click', function () {
+    playing = !playing;
+    resumeOnVisible = false;
+    if (playing && index === slides.length - 1 && elapsed >= currentDuration()) {
+      elapsed = 0;
+      fills[index].style.width = '0%';
+    }
+    startFrame();
+  });
   document.addEventListener('keydown', function (event) {
     if (!overlay.classList.contains('open')) { return; }
     if (event.key === 'Escape') { close(); }
@@ -464,6 +523,21 @@ STORY_SCRIPT = """
     if (dx > 50) { prev(); }
     touchX = null;
   }, { passive: true });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      if (playing) {
+        resumeOnVisible = true;
+        playing = false;
+        stopFrame();
+        updateToggle();
+      }
+    } else if (resumeOnVisible) {
+      resumeOnVisible = false;
+      playing = true;
+      startFrame();
+    }
+  });
+  updateToggle();
 })();
 </script>
 """
@@ -925,6 +999,11 @@ def _fact_slide_art(story, overrides):
     return ""
 
 
+def _slide_duration(slide):
+    words = sum(len(str(slide.get(key, "")).split()) for key in ("kicker", "title", "sub"))
+    return min(9000, max(5000, 3500 + words * 280))
+
+
 def _story_overlay(stats, user, year, tz_name, artist_images=None, overrides=None, facts=None, personality=None):
     total = stats["total"]
     slides = []
@@ -1065,8 +1144,12 @@ def _story_overlay(stats, user, year, tz_name, artist_images=None, overrides=Non
 
     parts = [
         '<div id="story" class="story" aria-hidden="true">',
-        '<div class="segments">' + "".join("<span></span>" for _ in slides) + "</div>",
+        '<div class="segments">'
+        + "".join('<span><span class="seg-fill"></span></span>' for _ in slides)
+        + "</div>",
         f'<div class="story-counter">1 / {len(slides)}</div>',
+        '<button class="story-toggle" id="story-toggle" type="button" '
+        'aria-label="Pause story">❚❚</button>',
         '<button class="story-close" id="story-close" type="button" '
         'aria-label="Close story mode">×</button>',
         '<button class="nav prev" type="button" aria-label="Previous slide"></button>',
@@ -1081,7 +1164,8 @@ def _story_overlay(stats, user, year, tz_name, artist_images=None, overrides=Non
             else ""
         )
         parts.append(
-            f'<section class="slide g{i % 6 + 1}{active}">'
+            f'<section class="slide g{i % 6 + 1}{active}" '
+            f'data-duration="{_slide_duration(slide)}">'
             '<div class="content">'
             f'{slide["art"]}'
             f'<p class="kicker anim" style="--d:{offset}ms">{slide["kicker"]}</p>'
