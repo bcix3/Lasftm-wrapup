@@ -479,6 +479,8 @@ STORY_SCRIPT = """
     overlay.classList.add('open');
     overlay.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    playing = !reduced;
+    resumeOnVisible = false;
     show(0);
   }
   function close() {
