@@ -174,6 +174,24 @@ def test_top_list_rows_split_ranks_and_scale():
     assert 'title="Track 1 · Artist"' in html
 
 
+def test_track_and_album_rows_stack_artist_under_title():
+    from lastfm_wrapup.report import _bar_rows
+
+    album = _bar_rows([{"name": "The Bad Fire", "artist": "Mogwai", "count": 67}],
+                      "album", None, {})
+    assert 'class="text two-line"' in album
+    assert '<span class="line1">The Bad Fire</span>' in album
+    assert '<span class="line2">Mogwai</span>' in album
+
+    track = _bar_rows([{"name": "Wasted Lands", "artist": "Clutch", "count": 36}],
+                      "track", None, {})
+    assert '<span class="line1">Wasted Lands</span>' in track
+    assert '<span class="line2">Clutch</span>' in track
+
+    artist = _bar_rows([{"name": "Mogwai", "count": 150}], "artist", {}, {})
+    assert "two-line" not in artist
+
+
 def test_top_list_rows_small_list_stays_single_column():
     from lastfm_wrapup.report import _top_list_rows
 
@@ -191,6 +209,7 @@ def test_report_uses_full_width_top_lists():
 
     assert html.count('class="rows-2col"') >= 1
     assert "span-4" not in html
+    assert 'class="text two-line"' in html
 
 
 def test_month_bars_structure():

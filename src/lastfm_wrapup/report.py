@@ -111,6 +111,12 @@ h1 {
 .row .label { display: flex; justify-content: space-between; gap: 12px; font-size: .95rem; }
 .row .name { display: flex; align-items: center; min-width: 0; }
 .row .text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .label { align-items: center; }
+.row .text.two-line { overflow: visible; white-space: normal; }
+.row .text .line1, .row .text .line2 {
+  display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.row .text .line2 { color: var(--muted); font-size: .8rem; margin-top: 3px; }
 .art-wrap {
   position: relative; display: inline-block; width: 36px; height: 36px;
   flex: none; margin-right: 10px; background: #242424; overflow: hidden;
@@ -643,18 +649,25 @@ def _bar_rows(items, kind="artist", artist_images=None, overrides=None,
     rows = []
     for index, item in enumerate(items, 1):
         rank = offset + index
-        name = _esc(item["name"])
-        full = item["name"]
-        if item.get("artist"):
-            name += f' <span class="by">· {_esc(item["artist"])}</span>'
-            full += f' · {item["artist"]}'
+        if kind == "artist":
+            full = item["name"]
+            text_html = (f'<span class="text" title="{_esc(full)}">'
+                         f'{_esc(item["name"])}</span>')
+        else:
+            artist = item.get("artist", "")
+            full = f'{item["name"]} · {artist}' if artist else item["name"]
+            text_html = (
+                f'<span class="text two-line" title="{_esc(full)}">'
+                f'<span class="line1">{_esc(item["name"])}</span>'
+                f'<span class="line2">{_esc(artist)}</span></span>'
+            )
         pct = item["count"] / top * 100
         rows.append(
             f'<div class="row" style="--d:{rank * 70}ms">'
             f'<div class="label"><span class="name">'
             f'{_art(item, kind, artist_images, overrides)}'
             f'<span class="rank">{rank}</span>'
-            f'<span class="text" title="{_esc(full)}">{name}</span></span>'
+            f'{text_html}</span>'
             f'<span class="count">{item["count"]:,}</span></div>'
             f'<div class="track"><div class="fill" style="--w:{pct:.1f}%"></div></div>'
             "</div>"

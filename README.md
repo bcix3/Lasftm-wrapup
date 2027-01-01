@@ -37,7 +37,8 @@ per hour, arc length proportional to scrobbles, peak hour in the centre,
 hover tooltips), a year heatmap, and full-width two-column top lists
 (ranks 1–5 left, 6–10 right, round artist photos, square album covers,
 hover tooltips for full names) — collapsing to a single column on narrow
-screens.
+screens. Track and album rows stack the title on the first line and the
+artist on a smaller muted second line, so long names are never clipped.
 
 A **Random facts** section computes Spotify-style observations from your
 history: year bookends (first/last track of the year), weekend and
