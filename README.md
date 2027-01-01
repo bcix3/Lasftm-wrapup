@@ -34,8 +34,9 @@ get manual-only mode by default.
 The main page is a responsive **dashboard**: KPI tiles up top, a personality
 banner, vertical monthly bars beside a **24-hour radial listening clock** (one segment
 per hour, arc length proportional to scrobbles, peak hour in the centre,
-hover tooltips), a year heatmap, and artwork-rich top lists (round artist
-photos, square album covers) — collapsing to a single column on narrow
+hover tooltips), a year heatmap, and full-width two-column top lists
+(ranks 1–5 left, 6–10 right, round artist photos, square album covers,
+hover tooltips for full names) — collapsing to a single column on narrow
 screens.
 
 A **Random facts** section computes Spotify-style observations from your

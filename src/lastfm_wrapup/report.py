@@ -169,7 +169,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--g2); outline-of
 .dash { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; margin: 16px 0; }
 .dash .card { margin: 0; }
 .dash .card h2 { font-size: 1.05rem; }
-.span-4 { grid-column: span 4; }
 .span-5 { grid-column: span 5; }
 .span-6 { grid-column: span 6; }
 .span-7 { grid-column: span 7; }
@@ -185,7 +184,11 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--g2); outline-of
   letter-spacing: .12em; color: var(--muted);
 }
 @media (max-width: 800px) {
-  .span-4, .span-5, .span-6, .span-7 { grid-column: span 12; }
+  .span-5, .span-6, .span-7 { grid-column: span 12; }
+}
+.rows-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+@media (max-width: 800px) {
+  .rows-2col { grid-template-columns: 1fr; }
 }
 .facts { display: grid; grid-template-columns: repeat(var(--facts-cols, 4), 1fr); gap: 14px; }
 @media (max-width: 1000px) {
@@ -632,27 +635,42 @@ def _artist_row(details, artist_images, overrides):
     return f'<div class="ay-artists">{"".join(chips)}</div>'
 
 
-def _bar_rows(items, kind="artist", artist_images=None, overrides=None):
+def _bar_rows(items, kind="artist", artist_images=None, overrides=None,
+              offset=0, top=None):
     if not items:
         return '<p class="muted">No data.</p>'
-    top = items[0]["count"] or 1
+    top = top or items[0]["count"] or 1
     rows = []
     for index, item in enumerate(items, 1):
+        rank = offset + index
         name = _esc(item["name"])
+        full = item["name"]
         if item.get("artist"):
             name += f' <span class="by">· {_esc(item["artist"])}</span>'
+            full += f' · {item["artist"]}'
         pct = item["count"] / top * 100
         rows.append(
-            f'<div class="row" style="--d:{index * 70}ms">'
+            f'<div class="row" style="--d:{rank * 70}ms">'
             f'<div class="label"><span class="name">'
             f'{_art(item, kind, artist_images, overrides)}'
-            f'<span class="rank">{index}</span>'
-            f'<span class="text">{name}</span></span>'
+            f'<span class="rank">{rank}</span>'
+            f'<span class="text" title="{_esc(full)}">{name}</span></span>'
             f'<span class="count">{item["count"]:,}</span></div>'
             f'<div class="track"><div class="fill" style="--w:{pct:.1f}%"></div></div>'
             "</div>"
         )
     return "".join(rows)
+
+
+def _top_list_rows(items, kind, artist_images, overrides):
+    if len(items) < 6:
+        return _bar_rows(items, kind, artist_images, overrides)
+    top = items[0]["count"] or 1
+    half = (len(items) + 1) // 2
+    left = _bar_rows(items[:half], kind, artist_images, overrides, top=top)
+    right = _bar_rows(items[half:], kind, artist_images, overrides,
+                      offset=half, top=top)
+    return f'<div class="rows-2col"><div>{left}</div><div>{right}</div></div>'
 
 
 def _month_bars(months):
@@ -1327,18 +1345,18 @@ def build_html(stats, user, year, tz_name, artist_images=None, overrides=None, f
         parts.append('<div class="dash">')
         parts.append(_section(
             4, "Top artists",
-            _bar_rows(stats["top_artists"], "artist", artist_images, overrides),
-            span="span-4",
+            _top_list_rows(stats["top_artists"], "artist", artist_images, overrides),
+            span="span-12",
         ))
         parts.append(_section(
             5, "Top tracks",
-            _bar_rows(stats["top_tracks"], "track", overrides=overrides),
-            span="span-4",
+            _top_list_rows(stats["top_tracks"], "track", None, overrides),
+            span="span-12",
         ))
         parts.append(_section(
             6, "Top albums",
-            _bar_rows(stats["top_albums"], "album", overrides=overrides),
-            span="span-4",
+            _top_list_rows(stats["top_albums"], "album", None, overrides),
+            span="span-12",
         ))
         parts.append("</div>")
 

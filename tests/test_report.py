@@ -155,6 +155,44 @@ def test_fact_columns_are_symmetric():
     assert _fact_columns(5) == 4
 
 
+def test_top_list_rows_split_ranks_and_scale():
+    from lastfm_wrapup.report import _top_list_rows
+
+    items = [
+        {"name": f"Track {i}", "artist": "Artist", "count": 100 - i}
+        for i in range(1, 11)
+    ]
+    html = _top_list_rows(items, "track", None, {})
+
+    assert html.count('class="rows-2col"') == 1
+    assert html.count('class="row"') == 10
+    assert '<span class="rank">1</span>' in html
+    assert '<span class="rank">5</span>' in html
+    assert '<span class="rank">6</span>' in html
+    assert '<span class="rank">10</span>' in html
+    assert html.index('rank">6') > html.index('rank">5')
+    assert 'title="Track 1 · Artist"' in html
+
+
+def test_top_list_rows_small_list_stays_single_column():
+    from lastfm_wrapup.report import _top_list_rows
+
+    items = [{"name": "Only", "artist": "A", "count": 3}]
+    html = _top_list_rows(items, "track", None, {})
+
+    assert "rows-2col" not in html
+    assert '<span class="rank">1</span>' in html
+
+
+def test_report_uses_full_width_top_lists():
+    html = build_html(
+        make_stats(rich_scrobbles()), user="bcix3", year=2026, tz_name="UTC",
+    )
+
+    assert html.count('class="rows-2col"') >= 1
+    assert "span-4" not in html
+
+
 def test_month_bars_structure():
     from lastfm_wrapup.report import _month_bars
 
