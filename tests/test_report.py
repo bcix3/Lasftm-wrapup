@@ -183,6 +183,26 @@ def test_report_renders_personality():
     assert "Only 19% weekend listening." in html
 
 
+def test_story_includes_personality_slide_after_intro():
+    personality = {
+        "label": "The Weekday Explorer",
+        "emoji": "☕",
+        "description": "Only 19% weekend listening.",
+        "schedule": "Weekday Regular",
+        "taste": "Explorer",
+    }
+    html = build_html(
+        make_stats([Scrobble(ts(2026, 1, 1, 10), "A", "T", "Al")]),
+        user="bcix3", year=2026, tz_name="UTC", personality=personality,
+    )
+    story = html[html.index('id="story"'):]
+
+    assert "Your listening personality" in story
+    assert "The Weekday Explorer" in story
+    assert "slide-emoji" in story
+    assert story.index("Your listening personality") < story.index("Your top artist")
+
+
 def test_story_includes_fact_slides_before_wrap():
     scrobbles = [
         Scrobble(ts(2026, 1, 1, 9), "A", "First", "Al"),

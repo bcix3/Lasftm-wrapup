@@ -230,6 +230,7 @@ a { color: var(--accent); }
   from { opacity: 0; transform: translateY(34px); }
   to { opacity: 1; transform: none; }
 }
+.slide-emoji { font-size: clamp(4rem, 14vw, 7rem); line-height: 1; margin-bottom: 22px; }
 .slide-art {
   position: relative; margin: 0 auto 26px; overflow: hidden;
   background: rgba(255, 255, 255, .12);
@@ -636,7 +637,7 @@ def _slide_avatars(names, artist_images, overrides=None):
     return "".join(parts)
 
 
-def _story_overlay(stats, user, year, tz_name, artist_images=None, overrides=None, facts=None):
+def _story_overlay(stats, user, year, tz_name, artist_images=None, overrides=None, facts=None, personality=None):
     total = stats["total"]
     slides = []
 
@@ -652,6 +653,15 @@ def _story_overlay(stats, user, year, tz_name, artist_images=None, overrides=Non
         f'scrobbles · {stats["artists_count"]:,} artists · '
         f'{stats["tracks_count"]:,} tracks',
     )
+    if personality:
+        slides.insert(1, {
+            "kicker": "Your listening personality",
+            "title": _esc(personality["label"]),
+            "big": "",
+            "sub": _esc(personality["description"]),
+            "art": (f'<div class="slide-emoji anim" style="--d:0ms">'
+                    f'{_esc(personality["emoji"])}</div>'),
+        })
     top = stats["top_artists"][0]
     share = round(100 * top["count"] / total, 1)
     add(
@@ -962,7 +972,7 @@ def build_html(stats, user, year, tz_name, artist_images=None, overrides=None, f
     )
     parts.append("</div>")
     if total:
-        parts.append(_story_overlay(stats, user, year, tz_name, artist_images, overrides, facts))
+        parts.append(_story_overlay(stats, user, year, tz_name, artist_images, overrides, facts, personality))
     parts.append(BODY_SCRIPT)
     parts.append(STORY_SCRIPT)
     parts.append("</body></html>")

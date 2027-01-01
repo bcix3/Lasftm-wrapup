@@ -16,7 +16,8 @@ track, top album and on-repeat slides show large artwork (round artist photo,
 square cover), and the all-year artists slide shows an overlapping avatar row
 — same sources and placeholder fallbacks as the dashboard. The deck also
 ends with three fact slides (year in bookends, second-half surge, monthly
-anthems) just before the closing slide.
+anthems) just before the closing slide. Slide 2 is your listening
+personality: big emoji, label and description.
 
 The main page is a responsive **dashboard**: KPI tiles up top, charts side by
 side, and artwork-rich top lists (round artist photos, square album covers),
