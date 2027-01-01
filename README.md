@@ -1,4 +1,4 @@
-# Lasftm-wrapup
+# LastFM-wrapup
 
 A Spotify-Wrapped-style year-in-music report for your **Last.fm** listening
 history, generated as a single self-contained HTML page. Dark Last.fm look

@@ -4,7 +4,7 @@ from pathlib import Path
 
 import requests
 
-USER_AGENT = "lastfm-wrapup/0.1 (+https://github.com/bcix3/Lasftm-wrapup)"
+USER_AGENT = "lastfm-wrapup/0.1 (+https://github.com/bcix3/LastFM-wrapup)"
 DEEZER_SEARCH = "https://api.deezer.com/search/artist"
 CAA_ROOT = "https://coverartarchive.org/release"
 
