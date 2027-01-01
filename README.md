@@ -57,6 +57,12 @@ Two more dashboard features:
   dimension (Explorer / Loyalist / All-Rounder), plus a description using
   your real numbers.
 
+Final polish on top of the dashboard: a fixed vignette and faint grain
+overlay with elevated cards, tabular numerals for aligned counts, keyboard
+focus rings, a red selection colour, and a **print stylesheet** — File →
+Print → Save as PDF produces a clean light copy with story controls and
+animations hidden.
+
 ## Artwork
 
 - **Album/track covers** come from the [Cover Art Archive](https://coverartarchive.org/),

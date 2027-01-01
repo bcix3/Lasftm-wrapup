@@ -385,6 +385,21 @@ def test_story_timer_markup():
     assert "visibilitychange" in html
 
 
+def test_final_polish_css():
+    html = build_html(
+        make_stats([Scrobble(ts(2026, 1, 1, 10), "A", "T", "Al")]),
+        user="bcix3", year=2026, tz_name="UTC",
+    )
+
+    assert "@media print" in html
+    assert "tabular-nums" in html
+    assert "focus-visible" in html
+    assert "body::before" in html
+    assert "feTurbulence" in html
+    assert "::selection" in html
+    assert ".story, .eq, .blob { display: none !important; }" in html
+
+
 def test_story_includes_personality_slide_after_intro():
     personality = {
         "label": "The Weekday Explorer",
