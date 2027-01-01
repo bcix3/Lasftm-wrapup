@@ -31,6 +31,13 @@ def compute_facts(scrobbles, stats, tz_name="UTC", year=2026):
         "label": "Year in bookends",
         "text": f"Opened with “{first.track}” by {first.artist}",
         "sub": f"Closed with “{last.track}” by {last.artist} on {_date_label(last_dt)}",
+        "story": {
+            "kicker": "Year in bookends",
+            "title": f"“{first.track}”",
+            "big": "",
+            "sub": f"opening track by {first.artist} · you closed with "
+                   f"“{last.track}” by {last.artist}",
+        },
     })
 
     weekend = sum(1 for _, dt in rows if dt.weekday() >= 5)
@@ -58,6 +65,13 @@ def compute_facts(scrobbles, stats, tz_name="UTC", year=2026):
             "label": "Second-half surge",
             "text": f"{abs(change)}% {direction} listening in Jul–Dec than Jan–Jun",
             "sub": f"{first_half:,} vs {second_half:,} scrobbles",
+            "story": {
+                "kicker": "Second-half surge",
+                "title": f"{direction} listening",
+                "big": f"{abs(change)}%",
+                "sub": f"Jul–Dec vs Jan–Jun · {second_half:,} vs "
+                       f"{first_half:,} scrobbles",
+            },
         })
 
     days = sorted({dt.date() for _, dt in rows})
@@ -90,6 +104,13 @@ def compute_facts(scrobbles, stats, tz_name="UTC", year=2026):
             "label": "Monthly anthems",
             "text": f"January sounded like “{jan[1]}” by {jan[0]}",
             "sub": f"December sounded like “{dec[1]}” by {dec[0]} · {dec[2]} plays",
+            "story": {
+                "kicker": "Monthly anthems",
+                "title": f"“{jan[1]}”",
+                "big": "",
+                "sub": f"January · by {jan[0]} — December: “{dec[1]}” "
+                       f"by {dec[0]} ({dec[2]} plays)",
+            },
         })
 
     first_month = {}

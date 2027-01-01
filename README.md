@@ -14,7 +14,9 @@ with tap zones, arrow keys / space, or touch swipe; Esc or the × button closes
 it, and the last slide exits back to the full report. The top artist, top
 track, top album and on-repeat slides show large artwork (round artist photo,
 square cover), and the all-year artists slide shows an overlapping avatar row
-— same sources and placeholder fallbacks as the dashboard.
+— same sources and placeholder fallbacks as the dashboard. The deck also
+ends with three fact slides (year in bookends, second-half surge, monthly
+anthems) just before the closing slide.
 
 The main page is a responsive **dashboard**: KPI tiles up top, charts side by
 side, and artwork-rich top lists (round artist photos, square album covers),

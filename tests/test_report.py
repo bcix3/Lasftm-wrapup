@@ -134,3 +134,19 @@ def test_report_renders_facts():
 
     assert "Random facts" in html
     assert "Year in bookends" in html
+
+
+def test_story_includes_fact_slides_before_wrap():
+    scrobbles = [
+        Scrobble(ts(2026, 1, 1, 9), "A", "First", "Al"),
+        Scrobble(ts(2026, 12, 31, 23), "B", "Last", "Al"),
+    ]
+    stats = make_stats(scrobbles)
+    facts = compute_facts(scrobbles, stats, tz_name="UTC", year=2026)
+    html = build_html(stats, user="bcix3", year=2026, tz_name="UTC", facts=facts)
+    story = html[html.index('id="story"'):]
+
+    assert "Year in bookends" in story
+    assert "Second-half surge" in story
+    assert "Monthly anthems" in story
+    assert story.index("Monthly anthems") < story.index("That's a wrap")

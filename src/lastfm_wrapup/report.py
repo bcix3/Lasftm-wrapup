@@ -539,7 +539,7 @@ def _slide_avatars(names, artist_images, overrides=None):
     return "".join(parts)
 
 
-def _story_overlay(stats, user, year, tz_name, artist_images=None, overrides=None):
+def _story_overlay(stats, user, year, tz_name, artist_images=None, overrides=None, facts=None):
     total = stats["total"]
     slides = []
 
@@ -646,6 +646,16 @@ def _story_overlay(stats, user, year, tz_name, artist_images=None, overrides=Non
             "played in all 12 months",
             art=_slide_avatars(stats["all_year_artists"], artist_images, overrides),
         )
+    for fact in facts or []:
+        story = fact.get("story")
+        if story:
+            slides.append({
+                "kicker": _esc(story["kicker"]),
+                "title": _esc(story["title"]),
+                "big": _esc(story["big"]),
+                "sub": _esc(story["sub"]),
+                "art": "",
+            })
     add("That's a wrap", f"See you in {year + 1}", "", "tap next to close")
 
     parts = [
@@ -839,7 +849,7 @@ def build_html(stats, user, year, tz_name, artist_images=None, overrides=None, f
     )
     parts.append("</div>")
     if total:
-        parts.append(_story_overlay(stats, user, year, tz_name, artist_images, overrides))
+        parts.append(_story_overlay(stats, user, year, tz_name, artist_images, overrides, facts))
     parts.append(BODY_SCRIPT)
     parts.append(STORY_SCRIPT)
     parts.append("</body></html>")
