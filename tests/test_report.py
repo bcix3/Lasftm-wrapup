@@ -202,6 +202,40 @@ def test_top_list_rows_small_list_stays_single_column():
     assert '<span class="rank">1</span>' in html
 
 
+def test_top_artists_use_spotlight_and_portrait_gallery():
+    from lastfm_wrapup.report import _artist_gallery
+
+    items = [
+        {"name": f"Artist {i}", "count": 101 - i} for i in range(1, 11)
+    ]
+    images = {item["name"]: f"https://img/artist-{i}.jpg"
+              for i, item in enumerate(items, 1)}
+    html = _artist_gallery(items, images, {}, total=1000)
+
+    assert html.count('class="artist-spotlight"') == 1
+    assert html.count('class="artist-card"') == 9
+    assert 'class="artist-showcase"' in html
+    assert "No. 1" in html
+    assert "10.0% of your year" in html
+    assert '<span class="artist-rank">02</span>' in html
+    assert '<span class="artist-rank">10</span>' in html
+    assert "https://img/artist-1.jpg" in html
+    assert "https://img/artist-10.jpg" in html
+    assert 'class="row"' not in html
+    assert "rows-2col" not in html
+
+
+def test_artist_gallery_handles_a_single_artist():
+    from lastfm_wrapup.report import _artist_gallery
+
+    html = _artist_gallery([{"name": "Only", "count": 1}], {}, {})
+
+    assert 'class="artist-showcase single"' in html
+    assert "artist-grid" not in html
+    assert "1 play" in html
+    assert "1 plays" not in html
+
+
 def test_report_uses_full_width_top_lists():
     html = build_html(
         make_stats(rich_scrobbles()), user="bcix3", year=2026, tz_name="UTC",
@@ -210,6 +244,9 @@ def test_report_uses_full_width_top_lists():
     assert html.count('class="rows-2col"') >= 1
     assert "span-4" not in html
     assert 'class="text two-line"' in html
+    artist_section = html.split('<p class="kicker">04</p>', 1)[1].split("</section>", 1)[0]
+    assert "artist-showcase" in artist_section
+    assert 'class="row"' not in artist_section
 
 
 def test_month_bars_structure():

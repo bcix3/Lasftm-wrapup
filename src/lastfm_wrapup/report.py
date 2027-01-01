@@ -196,6 +196,68 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--g2); outline-of
 @media (max-width: 800px) {
   .rows-2col { grid-template-columns: 1fr; }
 }
+.artist-showcase {
+  display: grid; grid-template-columns: minmax(220px, .85fr) minmax(0, 2fr);
+  gap: 16px; align-items: stretch;
+}
+.artist-showcase.single { grid-template-columns: 1fr; }
+.artist-spotlight {
+  position: relative; overflow: hidden; min-height: 280px; padding: 26px 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; border: 1px solid rgba(255, 122, 24, .38); border-radius: 14px;
+  background:
+    radial-gradient(circle at 50% 22%, rgba(213, 16, 7, .30), transparent 56%),
+    linear-gradient(145deg, #251313, #141414 72%);
+  transition: opacity .5s ease, transform .5s ease;
+  transition-delay: var(--d, 0ms);
+}
+.artist-spotlight .art-wrap {
+  width: 136px; height: 136px; margin: 12px 0 18px;
+  border: 3px solid rgba(255, 122, 24, .65);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, .45);
+}
+.artist-spotlight h3 {
+  margin: 0; font-size: 1.55rem; line-height: 1.15; overflow-wrap: anywhere;
+}
+.artist-plays { margin: 8px 0 0; font-size: 1.05rem; font-weight: 700; }
+.artist-share { display: block; margin-top: 4px; color: var(--muted); font-size: .8rem; }
+.artist-rank {
+  position: absolute; top: 9px; left: 11px; z-index: 1;
+  color: var(--accent); font-size: .68rem; font-weight: 700; letter-spacing: .08em;
+}
+.artist-spotlight .artist-rank {
+  top: 15px; left: 16px; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;
+}
+.artist-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.artist-card {
+  position: relative; min-width: 0; padding: 16px 10px 13px; text-align: center;
+  border: 1px solid var(--border); border-radius: 12px; background: #141414;
+  transition: opacity .5s ease, transform .5s ease, border-color .25s ease, background .25s ease;
+  transition-delay: var(--d, 0ms);
+}
+.artist-card:hover {
+  transform: translateY(-3px); border-color: rgba(255, 122, 24, .55); background: #1b1b1b;
+}
+.artist-card .art-wrap {
+  width: 64px; height: 64px; margin: 0 auto 10px; border: 2px solid #333;
+  transition: transform .25s ease;
+}
+.artist-card:hover .art-wrap { transform: scale(1.06); }
+.artist-card h3 {
+  margin: 0; min-height: 2.5em; font-size: .88rem; line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.artist-card p { margin: 5px 0 0; color: var(--muted); font-size: .75rem; }
+.js .reveal:not(.visible) .artist-spotlight,
+.js .reveal:not(.visible) .artist-card { opacity: 0; transform: translateY(14px); }
+@media (max-width: 800px) {
+  .artist-showcase { grid-template-columns: 1fr; }
+  .artist-spotlight { min-height: 0; padding: 22px 18px; }
+  .artist-spotlight .art-wrap { width: 110px; height: 110px; }
+}
+@media (max-width: 560px) {
+  .artist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .facts { display: grid; grid-template-columns: repeat(var(--facts-cols, 4), 1fr); gap: 14px; }
 @media (max-width: 1000px) {
   .facts { grid-template-columns: repeat(2, 1fr); }
@@ -384,6 +446,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--g2); outline-of
   html { scroll-behavior: auto; }
   .js .reveal { opacity: 1; transform: none; }
   .js .reveal:not(.visible) .row { opacity: 1; transform: none; }
+  .js .reveal:not(.visible) .artist-spotlight,
+  .js .reveal:not(.visible) .artist-card { opacity: 1; transform: none; }
   .js .reveal:not(.visible) .fill { width: var(--w); }
   .js .reveal:not(.visible) .month-bar { transform: none; }
   .js .reveal:not(.visible) .clock-seg { opacity: 1; }
@@ -396,12 +460,14 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--g2); outline-of
   body::before, body::after { display: none; }
   #progress, .story-fab, .story-open, .story, .eq, .blob { display: none !important; }
   .wrap { max-width: 100%; padding: 0; }
-  .card, .kpi, .fact, .personality, .ay-card {
+  .card, .kpi, .fact, .personality, .ay-card, .artist-spotlight, .artist-card {
     background: #fff !important; border: 1px solid #ddd;
     box-shadow: none !important; break-inside: avoid;
   }
   .js .reveal { opacity: 1 !important; transform: none !important; }
   .js .reveal:not(.visible) .row { opacity: 1 !important; transform: none !important; }
+  .js .reveal:not(.visible) .artist-spotlight,
+  .js .reveal:not(.visible) .artist-card { opacity: 1 !important; transform: none !important; }
   .fill { width: var(--w) !important; }
   .month-bar, .clock-seg { transform: none !important; opacity: 1 !important; }
   .gradient-text, .big, .narrative .name, .narrative strong {
@@ -684,6 +750,40 @@ def _top_list_rows(items, kind, artist_images, overrides):
     right = _bar_rows(items[half:], kind, artist_images, overrides,
                       offset=half, top=top)
     return f'<div class="rows-2col"><div>{left}</div><div>{right}</div></div>'
+
+
+def _artist_gallery(items, artist_images, overrides, total=None):
+    if not items:
+        return '<p class="muted">No data.</p>'
+
+    def plays(count):
+        return f'{count:,} {"play" if count == 1 else "plays"}'
+
+    first = items[0]
+    share = ""
+    if total:
+        share = (f'<span class="artist-share">'
+                 f'{100 * first["count"] / total:.1f}% of your year</span>')
+    spotlight = (
+        '<div class="artist-spotlight" style="--d:0ms">'
+        '<span class="artist-rank">No. 1</span>'
+        f'{_art(first, "artist", artist_images, overrides)}'
+        f'<h3>{_esc(first["name"])}</h3>'
+        f'<p class="artist-plays">{plays(first["count"])}</p>'
+        f'{share}</div>'
+    )
+    cards = []
+    for rank, item in enumerate(items[1:], 2):
+        cards.append(
+            f'<div class="artist-card" style="--d:{rank * 70}ms">'
+            f'<span class="artist-rank">{rank:02d}</span>'
+            f'{_art(item, "artist", artist_images, overrides)}'
+            f'<h3 title="{_esc(item["name"])}">{_esc(item["name"])}</h3>'
+            f'<p>{plays(item["count"])}</p></div>'
+        )
+    grid = f'<div class="artist-grid">{"".join(cards)}</div>' if cards else ""
+    single = "" if cards else " single"
+    return f'<div class="artist-showcase{single}">{spotlight}{grid}</div>'
 
 
 def _month_bars(months):
@@ -1358,7 +1458,7 @@ def build_html(stats, user, year, tz_name, artist_images=None, overrides=None, f
         parts.append('<div class="dash">')
         parts.append(_section(
             4, "Top artists",
-            _top_list_rows(stats["top_artists"], "artist", artist_images, overrides),
+            _artist_gallery(stats["top_artists"], artist_images, overrides, total),
             span="span-12",
         ))
         parts.append(_section(
