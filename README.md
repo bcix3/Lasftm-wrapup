@@ -20,7 +20,7 @@ anthems) just before the closing slide. Slide 2 is your listening
 personality: big emoji, label and description.
 
 The main page is a responsive **dashboard**: KPI tiles up top, a personality
-banner, monthly bars beside a **24-hour radial listening clock** (one segment
+banner, vertical monthly bars beside a **24-hour radial listening clock** (one segment
 per hour, arc length proportional to scrobbles, peak hour in the centre,
 hover tooltips), a year heatmap, and artwork-rich top lists (round artist
 photos, square album covers) — collapsing to a single column on narrow

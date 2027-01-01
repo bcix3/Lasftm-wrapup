@@ -1,3 +1,4 @@
+import calendar
 from datetime import datetime, timezone
 
 from lastfm_wrapup.facts import compute_facts
@@ -146,6 +147,43 @@ def test_fact_columns_are_symmetric():
     assert _fact_columns(2) == 2
     assert _fact_columns(7) == 4
     assert _fact_columns(5) == 4
+
+
+def test_month_bars_structure():
+    from lastfm_wrapup.report import _month_bars
+
+    months = [
+        {"label": calendar.month_abbr[m], "count": m * 10} for m in range(1, 13)
+    ]
+    svg = _month_bars(months)
+
+    assert svg.count('class="month-track"') == 12
+    assert svg.count('class="month-bar"') == 12
+    assert svg.count('class="month-label"') == 12
+    assert "January · 10 scrobbles" in svg
+    assert "December · 120 scrobbles" in svg
+
+
+def test_month_bars_with_zero_counts():
+    from lastfm_wrapup.report import _month_bars
+
+    months = [
+        {"label": calendar.month_abbr[m], "count": 0} for m in range(1, 13)
+    ]
+    svg = _month_bars(months)
+
+    assert svg.count('class="month-track"') == 12
+    assert 'class="month-bar"' not in svg
+
+
+def test_report_uses_vertical_month_chart():
+    html = build_html(
+        make_stats([Scrobble(ts(2026, 1, 1, 10), "A", "T", "Al")]),
+        user="bcix3", year=2026, tz_name="UTC",
+    )
+
+    assert 'class="month-bar"' in html
+    assert "January · 1 scrobble" in html
 
 
 def test_clock_chart_structure():

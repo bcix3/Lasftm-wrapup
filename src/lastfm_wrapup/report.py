@@ -131,11 +131,14 @@ h1 {
 svg { width: 100%; height: auto; display: block; }
 svg text { fill: var(--muted); font-size: 11px; font-family: inherit; }
 svg text.val { fill: var(--text); font-size: 11px; }
-svg rect.bar {
-  fill: var(--accent); transform-box: fill-box; transform-origin: bottom;
+.month-track { fill: #1a1a1a; }
+.month-bar {
+  fill: url(#monthGradient); transform-box: fill-box; transform-origin: left;
   transition: transform .9s cubic-bezier(.22, 1, .36, 1);
   transition-delay: var(--d, 0ms);
 }
+.month-label { fill: var(--muted); font-size: 11px; }
+.month-value { fill: var(--text); font-size: 11px; }
 .js .reveal {
   opacity: 0; transform: translateY(26px);
   transition: opacity .7s ease, transform .7s ease;
@@ -144,7 +147,7 @@ svg rect.bar {
 .js .reveal.visible { opacity: 1; transform: none; }
 .js .reveal:not(.visible) .row { opacity: 0; transform: translateY(14px); }
 .js .reveal:not(.visible) .fill { width: 0; }
-.js .reveal:not(.visible) svg rect.bar { transform: scaleY(0); }
+.js .reveal:not(.visible) .month-bar { transform: scaleX(0); }
 footer { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 40px; }
 a { color: var(--accent); }
 .dash { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; margin: 16px 0; }
@@ -326,7 +329,7 @@ a { color: var(--accent); }
   .js .reveal { opacity: 1; transform: none; }
   .js .reveal:not(.visible) .row { opacity: 1; transform: none; }
   .js .reveal:not(.visible) .fill { width: var(--w); }
-  .js .reveal:not(.visible) svg rect.bar { transform: none; }
+  .js .reveal:not(.visible) .month-bar { transform: none; }
   .js .reveal:not(.visible) .clock-seg { opacity: 1; }
   .slide .anim { opacity: 1; }
 }
@@ -507,33 +510,43 @@ def _bar_rows(items, kind="artist", artist_images=None, overrides=None):
     return "".join(rows)
 
 
-def _column_chart(points, show_values=False, height=200, width=880):
-    top = max((p["count"] for p in points), default=0) or 1
-    slot = width / len(points)
-    bar_w = slot * 0.68
+def _month_bars(months):
+    row_h, top, left, right = 30, 10, 46, 56
+    width = 520
+    bar_max = width - left - right
+    maximum = max((m["count"] for m in months), default=0) or 1
+    height = top + len(months) * row_h + 6
     parts = [
-        f'<svg viewBox="0 0 {width} {height + 34}" role="img" '
-        'preserveAspectRatio="xMidYMid meet">'
+        f'<svg viewBox="0 0 {width} {height}" role="img" '
+        'aria-label="Scrobbles by month">',
+        '<defs><linearGradient id="monthGradient" x1="0" y1="0" x2="1" y2="0">'
+        '<stop offset="0" stop-color="#d51007"/>'
+        '<stop offset="1" stop-color="#ff7a18"/>'
+        "</linearGradient></defs>",
     ]
-    for i, point in enumerate(points):
-        value = point["count"]
-        center = i * slot + slot / 2
-        if value:
-            h = value / top * height
-            x = i * slot + (slot - bar_w) / 2
-            y = height - h
-            parts.append(
-                f'<rect class="bar" style="--d:{i * 45}ms" x="{x:.1f}" y="{y:.1f}" '
-                f'width="{bar_w:.1f}" height="{h:.1f}" rx="3"/>'
-            )
-            if show_values:
-                parts.append(
-                    f'<text class="val" x="{center:.1f}" y="{y - 6:.1f}" '
-                    f'text-anchor="middle">{value:,}</text>'
-                )
+    for i, month in enumerate(months):
+        count = month["count"]
+        y = top + i * row_h
+        bar_y = y + 7
+        noun = "scrobble" if count == 1 else "scrobbles"
+        label = f"{calendar.month_name[i + 1]} · {count:,} {noun}"
         parts.append(
-            f'<text x="{center:.1f}" y="{height + 20}" '
-            f'text-anchor="middle">{_esc(point["label"])}</text>'
+            f'<text class="month-label" x="0" y="{y + 21}">{month["label"]}</text>'
+        )
+        parts.append(
+            f'<rect class="month-track" x="{left}" y="{bar_y}" width="{bar_max}" '
+            f'height="16" rx="4"><title>{_esc(label)}</title></rect>'
+        )
+        if count:
+            w = max(3.0, bar_max * count / maximum)
+            parts.append(
+                f'<rect class="month-bar" style="--d:{i * 60}ms" x="{left}" '
+                f'y="{bar_y}" width="{w:.1f}" height="16" rx="4">'
+                f"<title>{_esc(label)}</title></rect>"
+            )
+        parts.append(
+            f'<text class="month-value" x="{width - 6}" y="{y + 21}" '
+            f'text-anchor="end">{count:,}</text>'
         )
     parts.append("</svg>")
     return "".join(parts)
@@ -996,7 +1009,7 @@ def build_html(stats, user, year, tz_name, artist_images=None, overrides=None, f
         parts.append('<div class="dash">')
         parts.append(_section(
             1, "Month by month",
-            _column_chart(stats["months"], show_values=True), span="span-7",
+            _month_bars(stats["months"]), span="span-7",
         ))
         parts.append(_section(
             2,
