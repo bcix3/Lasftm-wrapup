@@ -467,6 +467,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--g2); outline-of
   position: absolute; top: 0; bottom: 0; width: 32%;
   background: transparent; border: 0; cursor: pointer; z-index: 4;
 }
+.nav:focus, .nav:focus-visible { outline: none; }
 .nav.prev { left: 0; }
 .nav.next { right: 0; }
 .story-hint {
@@ -1364,8 +1365,12 @@ def _story_overlay(stats, user, year, tz_name, artist_images=None, overrides=Non
         'aria-label="Pause story">❚❚</button>',
         '<button class="story-close" id="story-close" type="button" '
         'aria-label="Close story mode">×</button>',
-        '<button class="nav prev" type="button" aria-label="Previous slide"></button>',
-        '<button class="nav next" type="button" aria-label="Next slide"></button>',
+        # Invisible full-height tap zones: kept out of the tab order (arrow
+        # keys navigate) so a focus ring never draws a line down the slide.
+        '<button class="nav prev" type="button" tabindex="-1" '
+        'aria-label="Previous slide"></button>',
+        '<button class="nav next" type="button" tabindex="-1" '
+        'aria-label="Next slide"></button>',
     ]
     for i, slide in enumerate(slides):
         active = " active" if i == 0 else ""

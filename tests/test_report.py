@@ -623,3 +623,12 @@ def test_surge_slide_uses_indigo_theme():
                         r'<div class="half-bars', story)
 
     assert section and section.group(1) == "g4"
+
+
+def test_story_tap_zones_never_show_focus_ring():
+    from lastfm_wrapup.report import CSS
+
+    html = build_html(make_stats(rich_scrobbles()), user="bcix3", year=2026, tz_name="UTC")
+    assert '<button class="nav prev" type="button" tabindex="-1"' in html
+    assert '<button class="nav next" type="button" tabindex="-1"' in html
+    assert ".nav:focus, .nav:focus-visible { outline: none; }" in CSS
