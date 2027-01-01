@@ -159,7 +159,13 @@ a { color: var(--accent); }
 @media (max-width: 800px) {
   .span-4, .span-5, .span-6, .span-7 { grid-column: span 12; }
 }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.facts { display: grid; grid-template-columns: repeat(var(--facts-cols, 4), 1fr); gap: 14px; }
+@media (max-width: 1000px) {
+  .facts { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  .facts { grid-template-columns: 1fr; }
+}
 .fact { background: #141414; border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
 .fact-label {
   margin: 0; font-size: .72rem; text-transform: uppercase;
@@ -580,6 +586,16 @@ def _section(number, title, body, span="span-12"):
     )
 
 
+def _fact_columns(n):
+    if n % 4 == 0:
+        return 4
+    if n % 3 == 0:
+        return 3
+    if n % 2 == 0:
+        return 2
+    return 4
+
+
 def _kpis(stats):
     items = [
         ("Artists", f'{stats["artists_count"]:,}'),
@@ -911,6 +927,7 @@ def build_html(stats, user, year, tz_name, artist_images=None, overrides=None, f
         parts.append("</div>")
 
         if facts:
+            cols = _fact_columns(len(facts))
             tiles = "".join(
                 f'<div class="fact reveal" style="--d:{i * 70}ms">'
                 f'<p class="fact-label">{_esc(fact["label"])}</p>'
@@ -922,7 +939,7 @@ def build_html(stats, user, year, tz_name, artist_images=None, overrides=None, f
             parts.append(
                 '<section class="card reveal span-12">'
                 '<p class="kicker">07</p><h2>Random facts</h2>'
-                f'<div class="facts">{tiles}</div></section>'
+                f'<div class="facts" style="--facts-cols:{cols}">{tiles}</div></section>'
             )
             parts.append("</div>")
 

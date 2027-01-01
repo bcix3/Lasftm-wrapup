@@ -134,6 +134,18 @@ def test_report_renders_facts():
 
     assert "Random facts" in html
     assert "Year in bookends" in html
+    assert "--facts-cols:4" in html
+
+
+def test_fact_columns_are_symmetric():
+    from lastfm_wrapup.report import _fact_columns
+
+    assert _fact_columns(8) == 4
+    assert _fact_columns(6) == 3
+    assert _fact_columns(4) == 4
+    assert _fact_columns(2) == 2
+    assert _fact_columns(7) == 4
+    assert _fact_columns(5) == 4
 
 
 def test_heatmap_covers_every_day():
