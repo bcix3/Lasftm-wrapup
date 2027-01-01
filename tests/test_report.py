@@ -195,6 +195,23 @@ def test_report_renders_personality():
     assert "Only 19% weekend listening." in html
 
 
+def test_all_year_card_has_artwork_and_counts():
+    scrobbles = [
+        Scrobble(ts(2026, month, 1, 12), "A", f"T{month}", "Al")
+        for month in range(1, 13)
+    ]
+    html = build_html(
+        make_stats(scrobbles), user="bcix3", year=2026, tz_name="UTC",
+        artist_images={"A": "https://img/a.jpg"},
+    )
+
+    assert "Played in all 12 months" in html
+    assert "ay-artists" in html
+    assert "ay-card" in html
+    assert "https://img/a.jpg" in html
+    assert "12 plays" in html
+
+
 def test_story_includes_personality_slide_after_intro():
     personality = {
         "label": "The Weekday Explorer",

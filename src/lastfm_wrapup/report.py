@@ -173,6 +173,12 @@ a { color: var(--accent); }
 }
 .fact-text { margin: 8px 0 6px; font-size: 1.05rem; font-weight: 600; line-height: 1.4; }
 .fact-sub { margin: 0; color: var(--muted); font-size: .85rem; }
+.ay-card { background: linear-gradient(120deg, rgba(213, 16, 7, .10), rgba(122, 92, 255, .08)); }
+.ay-artists { display: flex; flex-wrap: wrap; gap: 26px; justify-content: center; margin-top: 18px; }
+.ay-artist { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; max-width: 150px; }
+.ay-artist .art-wrap { width: 60px; height: 60px; margin-right: 0; }
+.ay-name { font-weight: 600; font-size: .92rem; line-height: 1.3; }
+.ay-count { color: var(--muted); font-size: .78rem; }
 .personality {
   display: flex; gap: 22px; align-items: center;
   background: linear-gradient(120deg, rgba(213, 16, 7, .16), rgba(122, 92, 255, .12));
@@ -443,6 +449,19 @@ def _art(item, kind, artist_images, overrides=None):
         f'<span class="art-wrap {shape}">'
         f'<span class="art-ph">{initial}</span>{image}</span>'
     )
+
+
+def _artist_row(details, artist_images, overrides):
+    chips = []
+    for item in details:
+        chips.append(
+            '<div class="ay-artist">'
+            f'{_art(item, "artist", artist_images, overrides)}'
+            f'<span class="ay-name">{_esc(item["name"])}</span>'
+            f'<span class="ay-count">{item["count"]:,} plays</span>'
+            "</div>"
+        )
+    return f'<div class="ay-artists">{"".join(chips)}</div>'
 
 
 def _bar_rows(items, kind="artist", artist_images=None, overrides=None):
@@ -970,15 +989,15 @@ def build_html(stats, user, year, tz_name, artist_images=None, overrides=None, f
             cards.append(_stat_card(
                 "Busiest weekday", stats["busiest_weekday"], delay=len(cards) * 80
             ))
-        if stats["all_year_artists"]:
-            cards.append(_stat_card(
-                "All-year artists",
-                str(len(stats["all_year_artists"])),
-                "played in all 12 months: "
-                + ", ".join(stats["all_year_artists"]),
-                delay=len(cards) * 80,
-            ))
         parts.append(f'<div class="grid">{"".join(cards)}</div>')
+        if stats["all_year_artist_details"]:
+            parts.append(
+                '<section class="card reveal ay-card">'
+                '<p class="kicker">All-year artists</p>'
+                "<h2>Played in all 12 months</h2>"
+                f'{_artist_row(stats["all_year_artist_details"], artist_images, overrides)}'
+                "</section>"
+            )
 
     parts.append(
         "<footer>"

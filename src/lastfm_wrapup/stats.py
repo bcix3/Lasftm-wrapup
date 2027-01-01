@@ -157,6 +157,10 @@ def compute_stats(scrobbles, tz_name="UTC", year=2026, top_n=10):
         "on_repeat": on_repeat,
         "one_hit_wonders": sum(1 for c in tracks.values() if c == 1),
         "all_year_artists": all_year_artists,
+        "all_year_artist_details": [
+            {"name": name, "count": artists[name]}
+            for name in (all_year_artists or [])
+        ],
         "first_listen": _date_label(first_dt) if first_dt else None,
         "last_listen": _date_label(last_dt) if last_dt else None,
     }

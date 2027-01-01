@@ -91,6 +91,17 @@ def test_top_lists_include_representative_release_mbid():
     assert stats["top_albums"][0]["release_mbid"] == "m1"
 
 
+def test_all_year_artist_details():
+    scrobbles = [
+        Scrobble(ts(2026, month, 1, 12), "A", f"T{month}", "Al")
+        for month in range(1, 13)
+    ]
+    stats = compute_stats(scrobbles, tz_name="UTC", year=2026)
+
+    assert stats["all_year_artists"] == ["A"]
+    assert stats["all_year_artist_details"] == [{"name": "A", "count": 12}]
+
+
 def test_daily_counts_exported():
     stats = compute_stats(sample(), tz_name="UTC", year=2026)
 

@@ -34,6 +34,8 @@ Two more dashboard features:
 - **Year in listening** — a GitHub-style heatmap of all 365 days, shaded by
   scrobble count (quantile-based red scale), with per-day hover tooltips,
   month labels and a Less/More legend.
+- **All-year artists card** — a full-width feature card with round artist
+  photos, names and play counts for everyone you played in all 12 months.
 - **Listening personality** — a Wrapped-style label computed from your
   metrics: a schedule dimension (Night Owl / Weekend Warrior / Weekday
   Regular / Everyday Listener / Flexible Listener) combined with a taste
