@@ -28,6 +28,17 @@ after-hours listening splits, second-half vs first-half change, longest
 silence between scrobbles, January vs December anthems, late-year
 discoveries, and one-hit-wonder share.
 
+Two more dashboard features:
+
+- **Year in listening** — a GitHub-style heatmap of all 365 days, shaded by
+  scrobble count (quantile-based red scale), with per-day hover tooltips,
+  month labels and a Less/More legend.
+- **Listening personality** — a Wrapped-style label computed from your
+  metrics: a schedule dimension (Night Owl / Weekend Warrior / Weekday
+  Regular / Everyday Listener / Flexible Listener) combined with a taste
+  dimension (Explorer / Loyalist / All-Rounder), plus a description using
+  your real numbers.
+
 ## Artwork
 
 - **Album/track covers** come from the [Cover Art Archive](https://coverartarchive.org/),

@@ -136,6 +136,53 @@ def test_report_renders_facts():
     assert "Year in bookends" in html
 
 
+def test_heatmap_covers_every_day():
+    from lastfm_wrapup.report import _heatmap
+
+    svg = _heatmap({}, 2026)
+
+    assert svg.count("<rect") == 370
+    assert "1 Jan 2026 · 0 scrobbles" in svg
+    assert "31 Dec 2026 · 0 scrobbles" in svg
+
+
+def test_heatmap_tooltips_and_levels():
+    from lastfm_wrapup.report import _heatmap
+
+    svg = _heatmap({"2026-01-01": 10}, 2026)
+
+    assert "1 Jan 2026 · 10 scrobbles" in svg
+    assert 'class="hm l1"' in svg
+
+
+def test_report_includes_heatmap():
+    html = build_html(
+        make_stats([Scrobble(ts(2026, 1, 1, 10), "A", "T", "Al")]),
+        user="bcix3", year=2026, tz_name="UTC",
+    )
+
+    assert "Year in listening" in html
+    assert "1 Jan 2026 · 1 scrobble" in html
+
+
+def test_report_renders_personality():
+    personality = {
+        "label": "The Weekday Explorer",
+        "emoji": "☕",
+        "description": "Only 19% weekend listening.",
+        "schedule": "Weekday Regular",
+        "taste": "Explorer",
+    }
+    html = build_html(
+        make_stats([Scrobble(ts(2026, 1, 1, 10), "A", "T", "Al")]),
+        user="bcix3", year=2026, tz_name="UTC", personality=personality,
+    )
+
+    assert "Your listening personality" in html
+    assert "The Weekday Explorer" in html
+    assert "Only 19% weekend listening." in html
+
+
 def test_story_includes_fact_slides_before_wrap():
     scrobbles = [
         Scrobble(ts(2026, 1, 1, 9), "A", "First", "Al"),

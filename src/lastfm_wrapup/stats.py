@@ -149,6 +149,7 @@ def compute_stats(scrobbles, tz_name="UTC", year=2026, top_n=10):
         ],
         "months": months,
         "hours": hours,
+        "daily": {day.isoformat(): count for day, count in daily.items()},
         "busiest_day": busiest_day,
         "busiest_month": busiest_month,
         "busiest_weekday": busiest_weekday,

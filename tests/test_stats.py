@@ -91,6 +91,15 @@ def test_top_lists_include_representative_release_mbid():
     assert stats["top_albums"][0]["release_mbid"] == "m1"
 
 
+def test_daily_counts_exported():
+    stats = compute_stats(sample(), tz_name="UTC", year=2026)
+
+    assert stats["daily"]["2026-01-01"] == 2
+    assert stats["daily"]["2026-01-02"] == 1
+    assert stats["daily"]["2026-02-02"] == 1
+    assert "2026-01-03" not in stats["daily"]
+
+
 def test_on_repeat_includes_release_mbid():
     scrobbles = [
         Scrobble(ts(2026, 3, 3, 10), "A", "T", "Al", release_mbid="m9"),

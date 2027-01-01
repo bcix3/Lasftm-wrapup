@@ -1,5 +1,6 @@
+import calendar
 import html
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from .artwork import album_art_url
 
@@ -166,6 +167,25 @@ a { color: var(--accent); }
 }
 .fact-text { margin: 8px 0 6px; font-size: 1.05rem; font-weight: 600; line-height: 1.4; }
 .fact-sub { margin: 0; color: var(--muted); font-size: .85rem; }
+.personality {
+  display: flex; gap: 22px; align-items: center;
+  background: linear-gradient(120deg, rgba(213, 16, 7, .16), rgba(122, 92, 255, .12));
+  border: 1px solid var(--border); border-radius: 14px;
+  padding: 26px; margin: 16px 0;
+}
+.personality-emoji { font-size: 3rem; line-height: 1; }
+.personality h2 {
+  margin: 0 0 8px; font-size: 1.9rem;
+  text-transform: uppercase; letter-spacing: -.01em;
+}
+.personality p { margin: 0; color: var(--muted); }
+.personality .kicker { margin-bottom: 6px; }
+.hm.l0 { fill: #1c1c1c; }
+.hm.l1 { fill: #5c1a1a; }
+.hm.l2 { fill: #93231f; }
+.hm.l3 { fill: #cf3a1f; }
+.hm.l4 { fill: #ff7a18; }
+.hm-label { fill: var(--muted); font-size: 10px; }
 .js-only { display: none !important; }
 .js .js-only { display: inline-block !important; }
 .story-button {
@@ -473,6 +493,83 @@ def _column_chart(points, show_values=False, height=200, width=880):
     return "".join(parts)
 
 
+def _heatmap(daily, year):
+    cell, gap, left, top = 12, 3, 34, 22
+    start = date(year, 1, 1)
+    end = date(year, 12, 31)
+    monday = start - timedelta(days=start.weekday())
+    weeks = []
+    while monday <= end:
+        weeks.append(monday)
+        monday += timedelta(days=7)
+
+    nonzero = sorted(v for v in daily.values() if v > 0)
+
+    def quantile(p):
+        if not nonzero:
+            return 0
+        return nonzero[min(len(nonzero) - 1, int(p * (len(nonzero) - 1)))]
+
+    thresholds = [quantile(0.25), quantile(0.5), quantile(0.75)]
+    width = left + len(weeks) * (cell + gap) + 8
+    height = top + 7 * (cell + gap) + 26
+    parts = [
+        f'<svg viewBox="0 0 {width} {height}" role="img" '
+        f'aria-label="Daily listening heatmap for {year}">'
+    ]
+    for w, week in enumerate(weeks):
+        for row in range(7):
+            day = week + timedelta(days=row)
+            if day.year != year:
+                continue
+            count = daily.get(day.isoformat(), 0)
+            level = 0
+            if count:
+                level = 1 + sum(count > t for t in thresholds)
+            x = left + w * (cell + gap)
+            y = top + row * (cell + gap)
+            noun = "scrobble" if count == 1 else "scrobbles"
+            label = (f"{day.day} {calendar.month_abbr[day.month]} {day.year}"
+                     f" · {count:,} {noun}")
+            parts.append(
+                f'<rect class="hm l{level}" x="{x}" y="{y}" width="{cell}" '
+                f'height="{cell}" rx="2"><title>{_esc(label)}</title></rect>'
+            )
+
+    seen_months = set()
+    for w, week in enumerate(weeks):
+        for row in range(7):
+            day = week + timedelta(days=row)
+            if day.year == year and day.day <= 7 and day.month not in seen_months:
+                seen_months.add(day.month)
+                x = left + w * (cell + gap)
+                parts.append(
+                    f'<text class="hm-label" x="{x}" y="{top - 8}">'
+                    f'{calendar.month_abbr[day.month]}</text>'
+                )
+
+    for row, name in ((0, "Mon"), (2, "Wed"), (4, "Fri")):
+        y = top + row * (cell + gap) + cell - 2
+        parts.append(f'<text class="hm-label" x="0" y="{y}">{name}</text>')
+
+    legend_x = width - 5 * (cell + gap) - 66
+    legend_y = height - 12
+    parts.append(
+        f'<text class="hm-label" x="{legend_x - 32}" y="{legend_y + cell - 2}">Less</text>'
+    )
+    for level in range(5):
+        parts.append(
+            f'<rect class="hm l{level}" x="{legend_x + level * (cell + gap)}" '
+            f'y="{legend_y}" width="{cell}" height="{cell}" rx="2"/>'
+        )
+    parts.append(
+        f'<text class="hm-label" x="{legend_x + 5 * (cell + gap) + 4}" '
+        f'y="{legend_y + cell - 2}">More</text>'
+    )
+    parts.append("</svg>")
+    return "".join(parts)
+
+
 def _section(number, title, body, span="span-12"):
     return (
         f'<section class="card reveal {span}">'
@@ -692,7 +789,7 @@ def _story_overlay(stats, user, year, tz_name, artist_images=None, overrides=Non
     return "".join(parts)
 
 
-def build_html(stats, user, year, tz_name, artist_images=None, overrides=None, facts=None):
+def build_html(stats, user, year, tz_name, artist_images=None, overrides=None, facts=None, personality=None):
     total = stats["total"]
     generated = datetime.now(timezone.utc).strftime("%d %b %Y %H:%M UTC")
     parts = [
@@ -737,6 +834,16 @@ def build_html(stats, user, year, tz_name, artist_images=None, overrides=None, f
 
     if total:
         parts.append(_kpis(stats))
+        if personality:
+            parts.append(
+                '<section class="personality reveal">'
+                f'<div class="personality-emoji">{_esc(personality["emoji"])}</div>'
+                "<div>"
+                '<p class="kicker">Your listening personality</p>'
+                f'<h2 class="gradient-text">{_esc(personality["label"])}</h2>'
+                f'<p>{_esc(personality["description"])}</p>'
+                "</div></section>"
+            )
         top_artist = stats["top_artists"][0]
         share = round(100 * top_artist["count"] / total, 1)
         repeat = stats["on_repeat"]
@@ -771,17 +878,23 @@ def build_html(stats, user, year, tz_name, artist_images=None, overrides=None, f
 
         parts.append('<div class="dash">')
         parts.append(_section(
-            3, "Top artists",
+            3, "Year in listening", _heatmap(stats["daily"], year), span="span-12",
+        ))
+        parts.append("</div>")
+
+        parts.append('<div class="dash">')
+        parts.append(_section(
+            4, "Top artists",
             _bar_rows(stats["top_artists"], "artist", artist_images, overrides),
             span="span-4",
         ))
         parts.append(_section(
-            4, "Top tracks",
+            5, "Top tracks",
             _bar_rows(stats["top_tracks"], "track", overrides=overrides),
             span="span-4",
         ))
         parts.append(_section(
-            5, "Top albums",
+            6, "Top albums",
             _bar_rows(stats["top_albums"], "album", overrides=overrides),
             span="span-4",
         ))
@@ -798,7 +911,7 @@ def build_html(stats, user, year, tz_name, artist_images=None, overrides=None, f
             parts.append('<div class="dash">')
             parts.append(
                 '<section class="card reveal span-12">'
-                '<p class="kicker">06</p><h2>Random facts</h2>'
+                '<p class="kicker">07</p><h2>Random facts</h2>'
                 f'<div class="facts">{tiles}</div></section>'
             )
             parts.append("</div>")

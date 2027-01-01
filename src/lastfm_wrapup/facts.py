@@ -134,3 +134,58 @@ def compute_facts(scrobbles, stats, tz_name="UTC", year=2026):
         })
 
     return facts
+
+
+def compute_personality(scrobbles, stats, tz_name="UTC", year=2026):
+    tz = ZoneInfo(tz_name)
+    rows = [(s, datetime.fromtimestamp(s.listened_at, tz)) for s in scrobbles]
+    total = len(rows)
+    if not total:
+        return None
+
+    weekend = round(100 * sum(1 for _, dt in rows if dt.weekday() >= 5) / total)
+    late = round(100 * sum(1 for _, dt in rows if dt.hour >= 22 or dt.hour < 4) / total)
+    days = stats["days_listened"]
+    distinct = stats["tracks_count"]
+    one_hit = round(100 * stats["one_hit_wonders"] / distinct) if distinct else 0
+    top_share = round(100 * stats["top_artists"][0]["count"] / total, 1)
+    first_month = {}
+    for s, dt in rows:
+        first_month.setdefault(s.artist, dt.month)
+    late_artists = sum(1 for month in first_month.values() if month >= 10)
+
+    if late >= 10:
+        schedule, emoji, word = "Night Owl", "🦉", "Night"
+        schedule_blurb = f"{late}% of your listening happened after 10pm."
+    elif weekend >= 35:
+        schedule, emoji, word = "Weekend Warrior", "⚔️", "Weekend"
+        schedule_blurb = f"{weekend}% of your scrobbles landed on weekends."
+    elif days >= 0.9 * 365:
+        schedule, emoji, word = "Everyday Listener", "📅", "Everyday"
+        schedule_blurb = f"You listened on {days} of 365 days."
+    elif weekend < 30:
+        schedule, emoji, word = "Weekday Regular", "☕", "Weekday"
+        schedule_blurb = (f"Only {weekend}% weekend listening · busiest day "
+                          f"{stats['busiest_weekday'] or 'n/a'}.")
+    else:
+        schedule, emoji, word = "Flexible Listener", "🎛️", "Flexible"
+        schedule_blurb = f"A mix of weekdays and weekends ({weekend}% weekend)."
+
+    if top_share >= 8 and one_hit < 60:
+        taste = "Loyalist"
+        taste_blurb = f"Your top artist alone made up {top_share}% of your year."
+    elif one_hit >= 50:
+        taste = "Explorer"
+        taste_blurb = (f"{one_hit}% of your tracks were one-hit wonders and "
+                       f"{late_artists} artists debuted in Oct–Dec.")
+    else:
+        taste = "All-Rounder"
+        taste_blurb = f"A balanced mix of repeats and new finds ({one_hit}% one-hit tracks)."
+
+    return {
+        "label": f"The {word} {taste}",
+        "schedule": schedule,
+        "taste": taste,
+        "emoji": emoji,
+        "description": f"{schedule_blurb} {taste_blurb}",
+    }

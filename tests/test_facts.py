@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from lastfm_wrapup.facts import compute_facts
+from lastfm_wrapup.facts import compute_facts, compute_personality
 from lastfm_wrapup.fetcher import Scrobble
 from lastfm_wrapup.stats import compute_stats
 
@@ -97,3 +97,62 @@ def test_small_percentages_show_less_than_one():
     facts = make(scrobbles)
 
     assert by_label(facts, "After hours")["text"].startswith("<1%")
+
+
+def weekday_scrobbles(hour=12, track_prefix="T"):
+    rows = []
+    for week in range(4):
+        for weekday in range(5):
+            day = 5 + week * 7 + weekday
+            for n in range(2):
+                rows.append(
+                    Scrobble(ts(2026, 1, day, hour + n), "A",
+                             f"{track_prefix}{week}{weekday}{n}", "Al")
+                )
+    return rows
+
+
+def personality_for(scrobbles):
+    stats = compute_stats(scrobbles, tz_name="UTC", year=2026)
+    return compute_personality(scrobbles, stats, tz_name="UTC", year=2026)
+
+
+def test_personality_weekday_explorer():
+    personality = personality_for(weekday_scrobbles())
+
+    assert personality["label"] == "The Weekday Explorer"
+    assert personality["emoji"] == "☕"
+    assert "busiest day Monday" in personality["description"]
+    assert "one-hit wonders" in personality["description"]
+
+
+def test_personality_night_owl():
+    personality = personality_for(weekday_scrobbles(hour=22))
+
+    assert personality["label"].startswith("The Night")
+    assert personality["schedule"] == "Night Owl"
+
+
+def test_personality_weekend_warrior():
+    scrobbles = [
+        Scrobble(ts(2026, 1, day, 12), "A", f"T{day}", "Al")
+        for day in (3, 4, 10, 11, 17, 18)
+    ]
+    personality = personality_for(scrobbles)
+
+    assert personality["label"].startswith("The Weekend")
+    assert personality["schedule"] == "Weekend Warrior"
+
+
+def test_personality_loyalist():
+    scrobbles = [
+        Scrobble(ts(2026, 1, 5 + i, 12), "A", "T", "Al") for i in range(5)
+    ]
+    personality = personality_for(scrobbles)
+
+    assert personality["taste"] == "Loyalist"
+    assert personality["label"] == "The Weekday Loyalist"
+
+
+def test_personality_empty():
+    assert compute_personality([], compute_stats([], year=2026), year=2026) is None
