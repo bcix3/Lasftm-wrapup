@@ -53,7 +53,7 @@ def compute_stats(scrobbles, tz_name="UTC", year=2026, top_n=10):
     busiest_day = None
     if daily:
         day, count = daily.most_common(1)[0]
-        busiest_day = {"date": _date_label(datetime(day.year, day.month, day.day)), "count": count}
+        busiest_day = {"date": _date_label(datetime(day.year, day.month, day.day)), "count": count, "iso": day.isoformat()}
 
     busiest_month = None
     year_months = [m for m in months if m["count"] > 0]

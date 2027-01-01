@@ -25,7 +25,7 @@ def compute_facts(scrobbles, stats, tz_name="UTC", year=2026):
         return []
     facts = []
 
-    first, _ = rows[0]
+    first, first_dt = rows[0]
     last, last_dt = rows[-1]
     facts.append({
         "label": "Year in bookends",
@@ -37,6 +37,14 @@ def compute_facts(scrobbles, stats, tz_name="UTC", year=2026):
             "big": "",
             "sub": f"opening track by {first.artist} · you closed with "
                    f"“{last.track}” by {last.artist}",
+            "covers": [
+                {"name": first.track, "artist": first.artist,
+                 "mbid": first.release_mbid,
+                 "label": f"Opened · {_date_label(first_dt)}"},
+                {"name": last.track, "artist": last.artist,
+                 "mbid": last.release_mbid,
+                 "label": f"Closed · {_date_label(last_dt)}"},
+            ],
         },
     })
 
@@ -71,6 +79,8 @@ def compute_facts(scrobbles, stats, tz_name="UTC", year=2026):
                 "big": f"{abs(change)}%",
                 "sub": f"Jul–Dec vs Jan–Jun · {second_half:,} vs "
                        f"{first_half:,} scrobbles",
+                "first_half": first_half,
+                "second_half": second_half,
             },
         })
 
@@ -90,13 +100,17 @@ def compute_facts(scrobbles, stats, tz_name="UTC", year=2026):
         })
 
     monthly = {}
+    monthly_mbid = {}
     for s, dt in rows:
         key = (dt.month, s.artist, s.track)
         monthly[key] = monthly.get(key, 0) + 1
+        if s.release_mbid:
+            monthly_mbid.setdefault(key, s.release_mbid)
     anthems = {}
     for (month, artist, track), count in monthly.items():
         if month not in anthems or count > anthems[month][2]:
-            anthems[month] = (artist, track, count)
+            anthems[month] = (artist, track, count,
+                              monthly_mbid.get((month, artist, track), ""))
     if 1 in anthems and 12 in anthems:
         jan = anthems[1]
         dec = anthems[12]
@@ -110,6 +124,12 @@ def compute_facts(scrobbles, stats, tz_name="UTC", year=2026):
                 "big": "",
                 "sub": f"January · by {jan[0]} — December: “{dec[1]}” "
                        f"by {dec[0]} ({dec[2]} plays)",
+                "covers": [
+                    {"name": jan[1], "artist": jan[0], "mbid": jan[3],
+                     "label": "January anthem"},
+                    {"name": dec[1], "artist": dec[0], "mbid": dec[3],
+                     "label": "December anthem"},
+                ],
             },
         })
 

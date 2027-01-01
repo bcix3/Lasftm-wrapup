@@ -299,6 +299,65 @@ def test_all_year_card_has_artwork_and_counts():
     assert "12 plays" in html
 
 
+def rich_scrobbles():
+    rows = [
+        Scrobble(ts(2026, m, 1, 12), "A", f"T{m}", "Al", release_mbid=f"m{m}")
+        for m in range(1, 13)
+    ]
+    rows.append(Scrobble(ts(2026, 1, 1, 13), "A", "T1", "Al", release_mbid="m1"))
+    return rows
+
+
+def test_story_text_slides_have_content_visuals():
+    scrobbles = rich_scrobbles()
+    stats = make_stats(scrobbles)
+    facts = compute_facts(scrobbles, stats, tz_name="UTC", year=2026)
+    html = build_html(stats, user="bcix3", year=2026, tz_name="UTC", facts=facts,
+                      artist_images={"A": "https://img/a.jpg"})
+    story = html[html.index('id="story"'):]
+
+    for marker in ("slide-collage", "mini-bars", "week-strip", "streak-dots",
+                   "slideClockGradient", "donutGradient", "slide-covers",
+                   "half-bars", "slide-eq"):
+        assert marker in story, marker
+
+
+def test_slide_visual_helpers():
+    from lastfm_wrapup.report import (
+        _slide_collage, _slide_covers, _slide_donut, _slide_half_bars,
+        _slide_mini_months, _slide_streak, _slide_week,
+    )
+
+    months = [{"label": calendar.month_abbr[m], "count": m} for m in range(1, 13)]
+    mini = _slide_mini_months(months, "Dec")
+    assert mini.count('class="mb') == 12
+    assert mini.count("mb hot") == 1
+
+    week = _slide_week({"2026-10-13": 89}, {"iso": "2026-10-13"})
+    assert week.count('class="week-day') == 7
+    assert "89 plays" in week
+
+    streak = _slide_streak({"days": 53, "start": "9 Nov 2026", "end": "31 Dec 2026"})
+    assert streak.count("<rect") == 53
+
+    donut = _slide_donut(69)
+    assert "69%" in donut
+    assert "donutGradient" in donut
+
+    halves = _slide_half_bars({"first_half": 100, "second_half": 150})
+    assert halves.count("half-row") == 2
+    assert "150" in halves
+
+    covers = _slide_covers(
+        [{"name": "X", "artist": "A", "mbid": "m1", "label": "Opened"}], {})
+    assert "coverartarchive.org/release/m1/front-250" in covers
+
+    collage = _slide_collage(
+        [{"name": f"Al{i}", "artist": "A", "release_mbid": f"m{i}"} for i in range(8)],
+        {})
+    assert collage.count("slide-art square") == 6
+
+
 def test_story_includes_personality_slide_after_intro():
     personality = {
         "label": "The Weekday Explorer",

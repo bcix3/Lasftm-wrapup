@@ -48,7 +48,7 @@ def test_monthly_and_hourly_buckets():
 def test_busiest_day_streak_and_repeat():
     stats = compute_stats(sample(), tz_name="UTC", year=2026)
 
-    assert stats["busiest_day"] == {"date": "1 Jan 2026", "count": 2}
+    assert stats["busiest_day"] == {"date": "1 Jan 2026", "count": 2, "iso": "2026-01-01"}
     assert stats["busiest_month"] == {"label": "January", "count": 3}
     assert stats["longest_streak"]["days"] == 2
     assert stats["on_repeat"] == {
@@ -67,7 +67,7 @@ def test_timezone_shifts_hours_and_dates():
 
     assert stats["hours"][18]["count"] == 1
     assert stats["hours"][20]["count"] == 1
-    assert stats["busiest_day"] == {"date": "1 Jan 2026", "count": 2}
+    assert stats["busiest_day"] == {"date": "1 Jan 2026", "count": 2, "iso": "2026-01-01"}
 
 
 def test_empty_input():

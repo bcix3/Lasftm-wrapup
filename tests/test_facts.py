@@ -34,6 +34,8 @@ def test_bookends_and_one_hit_share():
     assert "Last" in bookends["sub"]
     assert "First" in bookends["story"]["title"]
     assert "Last" in bookends["story"]["sub"]
+    assert bookends["story"]["covers"][0]["name"] == "First"
+    assert bookends["story"]["covers"][1]["name"] == "Last"
     assert by_label(facts, "One-hit wonders")["text"].startswith("100%")
 
 
@@ -68,6 +70,8 @@ def test_second_half_surge_and_late_discoveries():
     surge = by_label(facts, "Second-half surge")
     assert "200% more" in surge["text"]
     assert surge["story"]["big"] == "200%"
+    assert surge["story"]["first_half"] == 1
+    assert surge["story"]["second_half"] == 3
     assert by_label(facts, "Late-year discoveries")["text"].startswith(
         "1 artist made"
     )
@@ -86,6 +90,8 @@ def test_monthly_anthems():
     assert "DecSong" in anthems["sub"]
     assert "JanSong" in anthems["story"]["title"]
     assert "DecSong" in anthems["story"]["sub"]
+    assert anthems["story"]["covers"][0]["label"] == "January anthem"
+    assert anthems["story"]["covers"][1]["label"] == "December anthem"
 
 
 def test_small_percentages_show_less_than_one():

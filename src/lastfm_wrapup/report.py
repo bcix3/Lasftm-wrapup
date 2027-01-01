@@ -205,10 +205,7 @@ a { color: var(--accent); }
 .personality p { margin: 0; color: var(--muted); }
 .personality .kicker { margin-bottom: 6px; }
 .clock-track { fill: #1a1a1a; }
-.clock-seg {
-  fill: url(#clockGradient); transition: opacity .5s ease;
-  transition-delay: var(--d, 0ms);
-}
+.clock-seg { transition: opacity .5s ease; transition-delay: var(--d, 0ms); }
 .js .reveal:not(.visible) .clock-seg { opacity: 0; }
 .clock-hour { fill: var(--muted); font-size: 11px; }
 .clock-peak { fill: var(--text); font-size: 36px; font-weight: 700; }
@@ -291,6 +288,35 @@ a { color: var(--accent); }
   margin: 0 -8px; box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
 }
 .slide-avatars .slide-art-ph { font-size: 1.6rem; }
+.slide-covers { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; margin-bottom: 26px; }
+.slide-covers figure { margin: 0; text-align: center; }
+.slide-covers .slide-art { width: clamp(110px, 26vw, 168px); height: clamp(110px, 26vw, 168px); margin: 0 auto 10px; }
+.slide-covers figcaption { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: rgba(255, 255, 255, .75); }
+.slide-collage { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: min(74vw, 340px); margin: 0 auto 26px; }
+.slide-collage .slide-art { width: 100%; height: auto; aspect-ratio: 1; margin: 0; border-radius: 10px; }
+.slide-chart { width: min(78vw, 360px); margin: 0 auto 18px; }
+.slide-chart svg { width: 100%; height: auto; display: block; }
+.mini-bars { display: flex; align-items: flex-end; gap: 5px; height: 92px; justify-content: center; margin-bottom: 24px; }
+.mini-bars .mb { flex: 1; max-width: 22px; background: rgba(255, 255, 255, .18); border-radius: 3px 3px 0 0; }
+.mini-bars .mb.hot { background: linear-gradient(180deg, #ff7a18, #d51007); }
+.week-strip { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 24px; }
+.week-day { width: 62px; padding: 10px 4px; border-radius: 10px; background: rgba(255, 255, 255, .08); text-align: center; }
+.week-day .wd { font-size: .68rem; text-transform: uppercase; color: rgba(255, 255, 255, .6); }
+.week-day .dn { font-size: 1.05rem; font-weight: 700; color: #fff; }
+.week-day .dc { font-size: .68rem; color: rgba(255, 255, 255, .6); }
+.week-day.hot { background: linear-gradient(160deg, #ff7a18, #d51007); }
+.week-day.hot .wd, .week-day.hot .dc { color: rgba(255, 255, 255, .85); }
+.streak-wrap { width: min(78vw, 340px); margin: 0 auto 24px; }
+.streak-dots { width: 100%; height: auto; display: block; }
+.donut-value { fill: #fff; font-size: 34px; font-weight: 700; }
+.donut-label { fill: rgba(255, 255, 255, .65); font-size: 10px; letter-spacing: .18em; }
+.half-bars { width: min(78vw, 360px); margin: 0 auto 24px; display: grid; gap: 14px; }
+.half-row { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; gap: 10px; font-size: .8rem; color: rgba(255, 255, 255, .85); }
+.half-track { height: 14px; background: rgba(255, 255, 255, .12); border-radius: 7px; overflow: hidden; }
+.half-fill { height: 100%; border-radius: 7px; background: rgba(255, 255, 255, .35); }
+.half-row.hot .half-fill { background: linear-gradient(90deg, #d51007, #ff7a18); }
+.half-row .hv { text-align: right; font-weight: 700; color: #fff; }
+.slide-eq { margin-bottom: 24px; }
 .g1 { background: linear-gradient(160deg, #d51007, #7a1030 60%, #120608); }
 .g2 { background: linear-gradient(160deg, #ff7a18, #d51007 55%, #1a0605); }
 .g3 { background: linear-gradient(160deg, #ff2d78, #7a5cff 65%, #0d0616); }
@@ -552,28 +578,30 @@ def _month_bars(months):
     return "".join(parts)
 
 
-def _clock_chart(hours):
+def _polar_point(cx, cy, radius, angle):
+    rad = math.radians(angle - 90)
+    return cx + radius * math.cos(rad), cy + radius * math.sin(rad)
+
+
+def _annular_sector(cx, cy, r1, r2, a1, a2):
+    large = 1 if (a2 - a1) > 180 else 0
+    x1, y1 = _polar_point(cx, cy, r2, a1)
+    x2, y2 = _polar_point(cx, cy, r2, a2)
+    x3, y3 = _polar_point(cx, cy, r1, a2)
+    x4, y4 = _polar_point(cx, cy, r1, a1)
+    return (f"M {x1:.2f} {y1:.2f} A {r2} {r2} 0 {large} 1 {x2:.2f} {y2:.2f} "
+            f"L {x3:.2f} {y3:.2f} A {r1} {r1} 0 {large} 0 {x4:.2f} {y4:.2f} Z")
+
+
+def _clock_chart(hours, show_center=True, gradient_id="clockGradient"):
     cx = cy = 200
     r_inner, r_outer = 62, 148
     peak = max(hours, key=lambda h: h["count"])
     maximum = peak["count"] or 1
-
-    def point(radius, angle):
-        rad = math.radians(angle - 90)
-        return cx + radius * math.cos(rad), cy + radius * math.sin(rad)
-
-    def sector(r1, r2, a1, a2):
-        x1, y1 = point(r2, a1)
-        x2, y2 = point(r2, a2)
-        x3, y3 = point(r1, a2)
-        x4, y4 = point(r1, a1)
-        return (f"M {x1:.2f} {y1:.2f} A {r2} {r2} 0 0 1 {x2:.2f} {y2:.2f} "
-                f"L {x3:.2f} {y3:.2f} A {r1} {r1} 0 0 0 {x4:.2f} {y4:.2f} Z")
-
     parts = [
         '<svg viewBox="0 0 400 400" role="img" '
         'aria-label="Listening clock by hour of day">',
-        '<defs><linearGradient id="clockGradient" x1="0" y1="0" x2="1" y2="1">'
+        f'<defs><linearGradient id="{gradient_id}" x1="0" y1="0" x2="1" y2="1">'
         '<stop offset="0" stop-color="#d51007"/>'
         '<stop offset="1" stop-color="#ff7a18"/>'
         "</linearGradient></defs>",
@@ -584,32 +612,35 @@ def _clock_chart(hours):
         a1, a2 = h * 15 - 6, h * 15 + 6
         noun = "scrobble" if count == 1 else "scrobbles"
         label = f"{h:02d}:00 · {count:,} {noun}"
+        track = _annular_sector(cx, cy, r_inner, r_outer, a1, a2)
         parts.append(
-            f'<path class="clock-track" d="{sector(r_inner, r_outer, a1, a2)}">'
+            f'<path class="clock-track" d="{track}">'
             f"<title>{_esc(label)}</title></path>"
         )
         if count:
             r_value = r_inner + (r_outer - r_inner) * count / maximum
+            value = _annular_sector(cx, cy, r_inner, r_value, a1, a2)
             parts.append(
                 f'<path class="clock-seg" style="--d:{h * 35}ms" '
-                f'd="{sector(r_inner, r_value, a1, a2)}">'
+                f'fill="url(#{gradient_id})" d="{value}">'
                 f"<title>{_esc(label)}</title></path>"
             )
 
     for h in range(0, 24, 3):
-        x, y = point(r_outer + 20, h * 15)
+        x, y = _polar_point(cx, cy, r_outer + 20, h * 15)
         parts.append(
             f'<text class="clock-hour" x="{x:.2f}" y="{y:.2f}" '
             f'text-anchor="middle" dominant-baseline="middle">{h:02d}</text>'
         )
-    parts.append(
-        f'<text class="clock-peak" x="{cx}" y="{cy - 4}" text-anchor="middle">'
-        f'{peak["label"]}:00</text>'
-    )
-    parts.append(
-        f'<text class="clock-peak-label" x="{cx}" y="{cy + 20}" '
-        'text-anchor="middle">PEAK HOUR</text>'
-    )
+    if show_center:
+        parts.append(
+            f'<text class="clock-peak" x="{cx}" y="{cy - 4}" text-anchor="middle">'
+            f'{peak["label"]}:00</text>'
+        )
+        parts.append(
+            f'<text class="clock-peak-label" x="{cx}" y="{cy + 20}" '
+            'text-anchor="middle">PEAK HOUR</text>'
+        )
     parts.append("</svg>")
     return "".join(parts)
 
@@ -738,13 +769,13 @@ def _stat_card(title, value, sub="", delay=0):
     )
 
 
-def _slide_art(url, shape, name):
+def _slide_art(url, shape, name, delay=0):
     initial = _esc((name or "?")[0].upper())
     image = (
         f'<img src="{_esc(url)}" alt="" onerror="this.remove()">' if url else ""
     )
     return (
-        f'<div class="slide-art {shape} anim" style="--d:0ms">'
+        f'<div class="slide-art {shape} anim" style="--d:{delay}ms">'
         f'<span class="slide-art-ph">{initial}</span>{image}</div>'
     )
 
@@ -767,6 +798,133 @@ def _slide_avatars(names, artist_images, overrides=None):
     return "".join(parts)
 
 
+EQ_HTML = ('<div class="eq slide-eq anim" style="--d:0ms">'
+           "<span></span><span></span><span></span><span></span><span></span></div>")
+
+
+def _slide_covers(covers, overrides):
+    figures = []
+    for i, cover in enumerate(covers):
+        url = ((overrides or {}).get(_override_key("track", cover))
+               or album_art_url(cover.get("mbid")))
+        figures.append(
+            "<figure>"
+            + _slide_art(url, "square", cover["name"], delay=i * 140)
+            + f'<figcaption class="anim" style="--d:{140 + i * 140}ms">'
+              f'{_esc(cover["label"])}</figcaption></figure>'
+        )
+    return f'<div class="slide-covers">{"".join(figures)}</div>'
+
+
+def _slide_collage(albums, overrides):
+    thumbs = []
+    for i, album in enumerate(albums[:6]):
+        url = ((overrides or {}).get(_override_key("album", album))
+               or album_art_url(album.get("release_mbid")))
+        thumbs.append(_slide_art(url, "square", album["name"], delay=i * 80))
+    return f'<div class="slide-collage">{"".join(thumbs)}</div>'
+
+
+def _slide_mini_months(months, highlight):
+    maximum = max((m["count"] for m in months), default=0) or 1
+    bars = []
+    for month in months:
+        height = max(4, round(84 * month["count"] / maximum))
+        hot = " hot" if month["label"] == highlight else ""
+        label = _esc(f'{month["label"]} · {month["count"]:,} scrobbles')
+        bars.append(
+            f'<div class="mb{hot}" style="height:{height}px" title="{label}"></div>'
+        )
+    return f'<div class="mini-bars anim" style="--d:0ms">{"".join(bars)}</div>'
+
+
+def _slide_week(daily, busiest):
+    day = date.fromisoformat(busiest["iso"])
+    monday = day - timedelta(days=day.weekday())
+    cells = []
+    for i in range(7):
+        current = monday + timedelta(days=i)
+        count = daily.get(current.isoformat(), 0)
+        hot = " hot" if current == day else ""
+        cells.append(
+            f'<div class="week-day{hot}">'
+            f'<div class="wd">{calendar.day_abbr[current.weekday()]}</div>'
+            f'<div class="dn">{current.day}</div>'
+            f'<div class="dc">{count:,} plays</div></div>'
+        )
+    return f'<div class="week-strip anim" style="--d:0ms">{"".join(cells)}</div>'
+
+
+def _slide_streak(streak):
+    days = streak["days"]
+    width, gap = 340, 2
+    cell = max(1.5, (width - gap * (days - 1)) / days)
+    height = cell + 4
+    parts = [
+        f'<svg viewBox="0 0 {width} {height:.1f}" class="streak-dots" '
+        f'role="img" aria-label="{days} day listening streak">'
+    ]
+    for i in range(days):
+        opacity = 0.4 + 0.6 * (i / max(days - 1, 1))
+        parts.append(
+            f'<rect x="{i * (cell + gap):.1f}" y="2" width="{cell:.1f}" '
+            f'height="{cell:.1f}" rx="2" fill="#ff7a18" '
+            f'opacity="{opacity:.2f}"/>'
+        )
+    parts.append("</svg>")
+    return f'<div class="streak-wrap anim" style="--d:0ms">{"".join(parts)}</div>'
+
+
+def _slide_donut(percent):
+    parts = [
+        '<svg viewBox="0 0 200 200" role="img" aria-label="One-hit wonder share">',
+        '<defs><linearGradient id="donutGradient" x1="0" y1="0" x2="1" y2="1">'
+        '<stop offset="0" stop-color="#d51007"/>'
+        '<stop offset="1" stop-color="#ff7a18"/>'
+        "</linearGradient></defs>",
+        f'<path d="{_annular_sector(100, 100, 62, 84, 0, 359.99)}" fill="#2a2a2a"/>',
+    ]
+    if percent > 0:
+        angle = max(0.5, 360 * percent / 100)
+        parts.append(
+            f'<path d="{_annular_sector(100, 100, 62, 84, 0, angle)}" '
+            'fill="url(#donutGradient)"/>'
+        )
+    parts.append(
+        f'<text class="donut-value" x="100" y="98" text-anchor="middle">{percent}%</text>'
+    )
+    parts.append(
+        '<text class="donut-label" x="100" y="120" text-anchor="middle">ONE-HIT</text>'
+    )
+    parts.append("</svg>")
+    return f'<div class="slide-chart anim" style="--d:0ms">{"".join(parts)}</div>'
+
+
+def _slide_half_bars(story):
+    first = story["first_half"]
+    second = story["second_half"]
+    maximum = max(first, second) or 1
+    rows = []
+    for label, value, hot in (("JAN–JUN", first, ""), ("JUL–DEC", second, " hot")):
+        width = round(100 * value / maximum)
+        rows.append(
+            f'<div class="half-row{hot}"><span>{label}</span>'
+            f'<div class="half-track"><div class="half-fill" '
+            f'style="width:{width}%"></div></div>'
+            f'<span class="hv">{value:,}</span></div>'
+        )
+    return f'<div class="half-bars anim" style="--d:0ms">{"".join(rows)}</div>'
+
+
+def _fact_slide_art(story, overrides):
+    kicker = story["kicker"]
+    if kicker in ("Year in bookends", "Monthly anthems"):
+        return _slide_covers(story.get("covers", []), overrides)
+    if kicker == "Second-half surge":
+        return _slide_half_bars(story)
+    return ""
+
+
 def _story_overlay(stats, user, year, tz_name, artist_images=None, overrides=None, facts=None, personality=None):
     total = stats["total"]
     slides = []
@@ -782,6 +940,7 @@ def _story_overlay(stats, user, year, tz_name, artist_images=None, overrides=Non
         f"{total:,}",
         f'scrobbles · {stats["artists_count"]:,} artists · '
         f'{stats["tracks_count"]:,} tracks',
+        art=_slide_collage(stats["top_albums"], overrides),
     )
     if personality:
         slides.insert(1, {
@@ -850,10 +1009,12 @@ def _story_overlay(stats, user, year, tz_name, artist_images=None, overrides=Non
         )
     if stats["busiest_month"]:
         month = stats["busiest_month"]
-        add("Your biggest month", _esc(month["label"]), f'{month["count"]:,}', "scrobbles")
+        add("Your biggest month", _esc(month["label"]), f'{month["count"]:,}', "scrobbles",
+            art=_slide_mini_months(stats["months"], month["label"][:3]))
     if stats["busiest_day"]:
         day = stats["busiest_day"]
-        add("Busiest day", _esc(day["date"]), f'{day["count"]:,}', "scrobbles in one day")
+        add("Busiest day", _esc(day["date"]), f'{day["count"]:,}', "scrobbles in one day",
+            art=_slide_week(stats["daily"], day))
     if stats["longest_streak"]:
         streak = stats["longest_streak"]
         add(
@@ -861,19 +1022,25 @@ def _story_overlay(stats, user, year, tz_name, artist_images=None, overrides=Non
             f'{streak["days"]} days',
             "",
             f'{_esc(streak["start"])} → {_esc(streak["end"])}',
+            art=_slide_streak(streak),
         )
     peak = max(stats["hours"], key=lambda h: h["count"])
+    clock_svg = _clock_chart(stats["hours"], show_center=False,
+                             gradient_id="slideClockGradient")
     add(
         "Your listening clock",
         f'Peak hour {peak["label"]}:00',
         "",
         f"your most played hour · {_esc(tz_name)}",
+        art=f'<div class="slide-chart anim" style="--d:0ms">{clock_svg}</div>',
     )
     add(
         "One-hit wonders",
         f'{stats["one_hit_wonders"]:,}',
         "",
         "tracks you played exactly once",
+        art=_slide_donut(round(100 * stats["one_hit_wonders"]
+                               / max(stats["tracks_count"], 1))),
     )
     if stats["all_year_artists"]:
         add(
@@ -891,9 +1058,10 @@ def _story_overlay(stats, user, year, tz_name, artist_images=None, overrides=Non
                 "title": _esc(story["title"]),
                 "big": _esc(story["big"]),
                 "sub": _esc(story["sub"]),
-                "art": "",
+                "art": _fact_slide_art(story, overrides),
             })
-    add("That's a wrap", f"See you in {year + 1}", "", "tap next to close")
+    add("That's a wrap", f"See you in {year + 1}", "", "tap next to close",
+        art=EQ_HTML)
 
     parts = [
         '<div id="story" class="story" aria-hidden="true">',

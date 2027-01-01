@@ -17,7 +17,12 @@ square cover), and the all-year artists slide shows an overlapping avatar row
 — same sources and placeholder fallbacks as the dashboard. The deck also
 ends with three fact slides (year in bookends, second-half surge, monthly
 anthems) just before the closing slide. Slide 2 is your listening
-personality: big emoji, label and description.
+personality: big emoji, label and description. Every slide carries a
+content-linked visual rather than plain text: a cover collage (intro), mini
+month chart with the biggest month highlighted, a week strip around the
+busiest day, streak dots, the radial clock, a one-hit-wonder donut, dual
+covers for bookends and anthems, half-year comparison bars for the surge,
+and an equalizer on the closing slide.
 
 The main page is a responsive **dashboard**: KPI tiles up top, a personality
 banner, vertical monthly bars beside a **24-hour radial listening clock** (one segment
