@@ -148,6 +148,41 @@ def test_fact_columns_are_symmetric():
     assert _fact_columns(5) == 4
 
 
+def test_clock_chart_structure():
+    from lastfm_wrapup.report import _clock_chart
+
+    hours = [{"label": f"{h:02d}", "count": h + 1} for h in range(24)]
+    svg = _clock_chart(hours)
+
+    assert svg.count('class="clock-track"') == 24
+    assert svg.count('class="clock-seg"') == 24
+    assert "PEAK HOUR" in svg
+    assert ">23:00</text>" in svg
+    assert "15:00 · 16 scrobbles" in svg
+    assert svg.count("clock-hour") == 8
+
+
+def test_clock_chart_with_zero_counts():
+    from lastfm_wrapup.report import _clock_chart
+
+    hours = [{"label": f"{h:02d}", "count": 0} for h in range(24)]
+    svg = _clock_chart(hours)
+
+    assert svg.count('class="clock-track"') == 24
+    assert 'class="clock-seg"' not in svg
+
+
+def test_report_uses_clock_chart():
+    html = build_html(
+        make_stats([Scrobble(ts(2026, 1, 1, 10), "A", "T", "Al")]),
+        user="bcix3", year=2026, tz_name="UTC",
+    )
+
+    assert 'class="clock-track"' in html
+    assert "PEAK HOUR" in html
+    assert "10:00 · 1 scrobble" in html
+
+
 def test_heatmap_covers_every_day():
     from lastfm_wrapup.report import _heatmap
 

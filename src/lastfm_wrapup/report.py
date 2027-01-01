@@ -1,5 +1,6 @@
 import calendar
 import html
+import math
 from datetime import date, datetime, timedelta, timezone
 
 from .artwork import album_art_url
@@ -200,6 +201,16 @@ a { color: var(--accent); }
 }
 .personality p { margin: 0; color: var(--muted); }
 .personality .kicker { margin-bottom: 6px; }
+.clock-track { fill: #1a1a1a; }
+.clock-seg {
+  fill: url(#clockGradient); transition: opacity .5s ease;
+  transition-delay: var(--d, 0ms);
+}
+.js .reveal:not(.visible) .clock-seg { opacity: 0; }
+.clock-hour { fill: var(--muted); font-size: 11px; }
+.clock-peak { fill: var(--text); font-size: 36px; font-weight: 700; }
+.clock-peak-label { fill: var(--muted); font-size: 10px; letter-spacing: .18em; }
+.chart-note { font-size: .8rem; margin: 10px 0 0; text-align: center; }
 .hm.l0 { fill: #1c1c1c; }
 .hm.l1 { fill: #5c1a1a; }
 .hm.l2 { fill: #93231f; }
@@ -316,6 +327,7 @@ a { color: var(--accent); }
   .js .reveal:not(.visible) .row { opacity: 1; transform: none; }
   .js .reveal:not(.visible) .fill { width: var(--w); }
   .js .reveal:not(.visible) svg rect.bar { transform: none; }
+  .js .reveal:not(.visible) .clock-seg { opacity: 1; }
   .slide .anim { opacity: 1; }
 }
 """
@@ -523,6 +535,68 @@ def _column_chart(points, show_values=False, height=200, width=880):
             f'<text x="{center:.1f}" y="{height + 20}" '
             f'text-anchor="middle">{_esc(point["label"])}</text>'
         )
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def _clock_chart(hours):
+    cx = cy = 200
+    r_inner, r_outer = 62, 148
+    peak = max(hours, key=lambda h: h["count"])
+    maximum = peak["count"] or 1
+
+    def point(radius, angle):
+        rad = math.radians(angle - 90)
+        return cx + radius * math.cos(rad), cy + radius * math.sin(rad)
+
+    def sector(r1, r2, a1, a2):
+        x1, y1 = point(r2, a1)
+        x2, y2 = point(r2, a2)
+        x3, y3 = point(r1, a2)
+        x4, y4 = point(r1, a1)
+        return (f"M {x1:.2f} {y1:.2f} A {r2} {r2} 0 0 1 {x2:.2f} {y2:.2f} "
+                f"L {x3:.2f} {y3:.2f} A {r1} {r1} 0 0 0 {x4:.2f} {y4:.2f} Z")
+
+    parts = [
+        '<svg viewBox="0 0 400 400" role="img" '
+        'aria-label="Listening clock by hour of day">',
+        '<defs><linearGradient id="clockGradient" x1="0" y1="0" x2="1" y2="1">'
+        '<stop offset="0" stop-color="#d51007"/>'
+        '<stop offset="1" stop-color="#ff7a18"/>'
+        "</linearGradient></defs>",
+    ]
+    for hour in hours:
+        h = int(hour["label"])
+        count = hour["count"]
+        a1, a2 = h * 15 - 6, h * 15 + 6
+        noun = "scrobble" if count == 1 else "scrobbles"
+        label = f"{h:02d}:00 · {count:,} {noun}"
+        parts.append(
+            f'<path class="clock-track" d="{sector(r_inner, r_outer, a1, a2)}">'
+            f"<title>{_esc(label)}</title></path>"
+        )
+        if count:
+            r_value = r_inner + (r_outer - r_inner) * count / maximum
+            parts.append(
+                f'<path class="clock-seg" style="--d:{h * 35}ms" '
+                f'd="{sector(r_inner, r_value, a1, a2)}">'
+                f"<title>{_esc(label)}</title></path>"
+            )
+
+    for h in range(0, 24, 3):
+        x, y = point(r_outer + 20, h * 15)
+        parts.append(
+            f'<text class="clock-hour" x="{x:.2f}" y="{y:.2f}" '
+            f'text-anchor="middle" dominant-baseline="middle">{h:02d}</text>'
+        )
+    parts.append(
+        f'<text class="clock-peak" x="{cx}" y="{cy - 4}" text-anchor="middle">'
+        f'{peak["label"]}:00</text>'
+    )
+    parts.append(
+        f'<text class="clock-peak-label" x="{cx}" y="{cy + 20}" '
+        'text-anchor="middle">PEAK HOUR</text>'
+    )
     parts.append("</svg>")
     return "".join(parts)
 
@@ -927,7 +1001,10 @@ def build_html(stats, user, year, tz_name, artist_images=None, overrides=None, f
         parts.append(_section(
             2,
             f'When you listened <span class="muted">({_esc(tz_name)})</span>',
-            _column_chart(stats["hours"]), span="span-5",
+            _clock_chart(stats["hours"])
+            + '<p class="chart-note muted">24 hours around the dial · '
+              'longer arc = more scrobbles · hover for exact counts</p>',
+            span="span-5",
         ))
         parts.append("</div>")
 
