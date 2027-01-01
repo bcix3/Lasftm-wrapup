@@ -77,6 +77,14 @@ h1 {
   background: linear-gradient(90deg, var(--g2), var(--g3));
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
+.narrative .lead {
+  display: block; font-size: .85rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .14em; color: var(--muted);
+}
+.narrative .name {
+  display: block; font-size: 2.2rem; line-height: 1.15;
+  margin: 10px 0 12px; overflow-wrap: break-word;
+}
 .narrative .sub {
   display: block; font-size: 1rem; color: var(--muted);
   font-weight: 400; margin-top: 8px;
@@ -895,16 +903,18 @@ def build_html(stats, user, year, tz_name, artist_images=None, overrides=None, f
         parts.append('<div class="dash">')
         parts.append(
             f'<section class="card narrative reveal {"span-6" if repeat else "span-12"}">'
-            f'Your top artist was <strong>{_esc(top_artist["name"])}</strong>.'
+            '<span class="lead">Your top artist was</span>'
+            f'<strong class="name">{_esc(top_artist["name"])}</strong>'
             f'<span class="sub">{top_artist["count"]:,} plays · '
             f"{share}% of your {year}</span></section>"
         )
         if repeat:
             parts.append(
                 '<section class="card narrative reveal span-6">'
-                f'On repeat: <strong>{_esc(repeat["name"])}</strong> '
-                f'by {_esc(repeat["artist"])}.'
-                f'<span class="sub">{repeat["count"]} plays in one day · '
+                '<span class="lead">On repeat</span>'
+                f'<strong class="name">{_esc(repeat["name"])}</strong>'
+                f'<span class="sub">by {_esc(repeat["artist"])} · '
+                f'{repeat["count"]} plays in one day · '
                 f'{_esc(repeat["date"])}</span></section>'
             )
         parts.append("</div>")

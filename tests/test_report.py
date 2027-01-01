@@ -167,6 +167,20 @@ def test_heatmap_tooltips_and_levels():
     assert 'class="hm l1"' in svg
 
 
+def test_narrative_names_get_their_own_line():
+    scrobbles = [
+        Scrobble(ts(2026, 1, 1, 10), "Mudhoney", "Good Enough", "Every Good Boy"),
+        Scrobble(ts(2026, 1, 1, 11), "Mudhoney", "Good Enough", "Every Good Boy"),
+    ]
+    html = build_html(make_stats(scrobbles), user="bcix3", year=2026, tz_name="UTC")
+
+    assert '<span class="lead">Your top artist was</span>' in html
+    assert '<strong class="name">Mudhoney</strong>' in html
+    assert '<span class="lead">On repeat</span>' in html
+    assert '<strong class="name">Good Enough</strong>' in html
+    assert "Your top artist was <strong>" not in html
+
+
 def test_report_includes_heatmap():
     html = build_html(
         make_stats([Scrobble(ts(2026, 1, 1, 10), "A", "T", "Al")]),
